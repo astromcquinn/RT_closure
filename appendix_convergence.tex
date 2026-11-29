@@ -148,3 +148,21 @@ tensor is exact for a single source but the Lax-Friedrichs solver is more diffus
 %fraction at half ionization, and 18--19\% of the cells differ from the rays by more than 0.1 in
 %$x_{\rm HII}$, against 6\% between two ray runs with different HEALPix orientations.
 
+\todo{here's text we might include}
+\emph{First-cell injection.} With the injection of equation~(\ref{eq:firstcell}) the
+source term of a substep is no longer a point but the source field convolved with the
+27 weights $w_j$ (and $\mathbf m_j$ in the flux equation), and the linear solution of the
+discretized equations follows as before with $f\,\mathbf e_N$ replaced by
+$f\,(\tilde w,\ \mathbf s\cdot\tilde{\mathbf m})$, the Fourier transforms of the weights.
+The code follows this solution to within 3\% in every bin, for both closures, both mean
+free paths and $32^3$ to $256^3$ cells. To a good approximation the result is the
+solution for injection before the transport plus a floor of $0.6$--$0.7\,f$ in place of
+$f$: the unsmoothed copy of the sources is reduced by the share of the first cell's path
+that lies in the source cell. At the grid scale ($k\Delta x\approx2.8$) $T$ is then
+1.1--1.2 times the exact solution, against 1.75--1.85 with injection after the transport,
+and M1 crosses above the exact solution at $k\Delta x\approx2.3$ instead of 1.3. The
+remaining floor is not an artifact: the exact solution averaged over a cell has the same
+term, the source's own $1/r^2$ core. The departure of M1 from its continuum solution at
+intermediate $k$ is unchanged in kind, since it is set by the first-order transport: at
+$k\lambda=10$ and $\lambda=L/4$ it is 4.2, 3.1, 2.5 and 1.8 times
+equation~(\ref{eq:app_m1}) at $32^3$ to $256^3$.
