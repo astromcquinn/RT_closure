@@ -11,8 +11,9 @@ Black: the exact solution, equation~(\ref{eq:app_exact}). Dashed: the linear sol
 the continuum, equations~(\ref{eq:app_m1}) and (\ref{eq:app_otvet}). Filled blue circles: our moment
 transport with the settings of the suite and a source in every cell, at $32^3$ to $256^3$ cells (light to
 dark). Thin blue curves: the linear solution of the discretized equations at
-each resolution, equation~(\ref{eq:app_disc}). Open blue symbols, $128^3$ only: sources injected before the
-transport (circles; dotted curve: its linear solution) and a second-order scheme (squares). Right: the ray
+each resolution (equation~\ref{eq:app_disc} with the first-cell source term). Open blue symbols, $128^3$ only: sources injected after the
+transport (triangles; dash-dotted curve: its linear solution) and before it (circles; dotted curve), and a
+second-order scheme (squares). Right: the ray
 tracer at $128^3$ with sources in one cell in 512, for pools of 8, 15 (the suite), 64 (the original) and
 120 rays per cell (light to dark). Thin curves: the exact solution plus white noise of rms
 $0.95\,n_{\rm ray}^{-1/2}$ per cell. Open circles: the pool of 15 averaged over 16 substeps.}
@@ -64,8 +65,8 @@ T^{\rm num}_{\rm OTVET}=\frac{\kappa+2\pi^2|\mathbf s|^2/(3qkL_{\rm O})}{q+|\mat
 \end{equation}
 For $k\gtrsim(2/\lambda\Delta x)^{1/2}$, $T^{\rm num}_{\rm M1}$ flattens near $1.5\,\Delta x/\lambda$.
 
-\emph{Injection floor.} In our runs each substep transports, then injects the sources, then calls the
-chemistry, so a substep's emission is still in its source cell when the rate is evaluated. Let
+\emph{Injection floor.} If each substep transports, then injects the sources into their own cells, then calls the
+chemistry, a substep's emission is still in its source cell when the rate is evaluated. Let
 $A(\mathbf k)$ be the transfer of one substep of transport and $f=1-e^{-\Delta x/\lambda}$ the fraction
 absorbed per substep. The steady state is $T_1=f/[1-(1-f)A]$, and $T_0=A\,T_1$ if the sources are
 injected before the transport instead. Eliminating $A$,
@@ -97,10 +98,31 @@ and $T_0=\mathbf e_N\cdot[\mathsf 1-(1-f)\mathsf M]^{-1}[f\,\mathsf M\mathbf e_N
 with injection first. These satisfy equation~(\ref{eq:app_floor}) identically and tend to
 equation~(\ref{eq:app_glf}) as the substep shrinks.
 
+\emph{First-cell injection.} Our runs inject the sources after the transport, but over their first cell of
+travel: the photons a source emits in a substep fill a sphere of radius $\Delta x$ evenly in radius, and each
+of the 27 cells $j$ it overlaps receives
+\begin{equation}
+\delta N_j=w_j\,S\Delta t,\qquad\delta\mathbf F_j=\mathbf m_j\,S\Delta t,\label{eq:firstcell}
+\end{equation}
+where $w_j$ is the share of the path $r<\Delta x$ that lies in cell $j$, averaged over directions (0.61 for
+the source cell), and $\mathbf m_j$ is the same average of the share times the direction. The
+source term of a substep is then no longer a point but the source field convolved with the
+27 weights $w_j$ (and $\mathbf m_j$ in the flux equation), and the linear solution of the
+discretized equations follows as before with $f\,\mathbf e_N$ replaced by
+$f\,(\tilde w,\ \mathbf s\cdot\tilde{\mathbf m})$, the Fourier transforms of the weights.
+To a good approximation the result is the
+solution for injection before the transport plus a floor of $0.6$--$0.7\,f$ in place of
+$f$: the unsmoothed copy of the sources is reduced by the share of the first cell's path
+that lies in the source cell. At the grid scale ($k\Delta x\approx2.8$) $T$ is then
+1.1--1.2 times the exact solution, against 1.7--1.85 with injection after the transport,
+and M1 crosses above the exact solution at $k\Delta x\approx2.3$ instead of 1.3. The
+remaining floor is not an artifact: the exact solution averaged over a cell has the same
+term, the source's own $1/r^2$ core.
+
 \emph{Rays.} The ray tracer runs the same test with its emission, splitting, merging and deposit unchanged,
 each cell transmitting $e^{-\Delta x/\lambda}$ of the photons deposited in it. A source cell emits 192 rays
 per substep, so the sources occupy one random cell in 512 ($P_L=512\,\Delta x^3\bar L^2$; M1 and OTVET with
-these sources reproduce their $T$ for a source in every cell to 4\%). With $r(k)$ the correlation
+these sources reproduce their $T$ for a source in every cell to 6\%). With $r(k)$ the correlation
 coefficient of $N$ with the sources, the correlated part $rT$ is within 5\% of
 equation~(\ref{eq:app_exact}) at every $k$ for $\lambda=L/4$ and within 13\% for $\lambda=L$, for every
 pool size. The rays have no diffusion plateau, and their injection term is the true one: a ray deposits
@@ -111,19 +133,19 @@ of rays per cell: $\sigma=0.27$ for the suite's pool of 15 ($n_{\rm ray}=12.6$),
 0.11--0.14 for pools of 8, 64 and 120. It adds $\sigma^2\Delta x^3$ to $P_N/\bar N^2$, and falls by a
 factor of 1.5 ($\lambda=L/4$) to 2.5 ($\lambda=L$) when $N$ is averaged over 16 substeps.
 
-\emph{Results.} (i) At $k\lambda\lesssim2$ M1 is within 2--13\% and OTVET within 6\% of its continuum
-solution at every resolution: the transport solves the closure's equations. (ii) The code follows equation~(\ref{eq:app_disc}) to within 3\% in every bin, for both closures, both
-injection orders and every resolution: its departures from the continuum closure are those of the
-discretization, which equations~(\ref{eq:app_glf}) and (\ref{eq:app_floor}) describe to 30--40\% at
+\emph{Results.} (i) At $k\lambda\lesssim2$ M1 is within 6\% and OTVET within 10\% of its continuum
+solution at every resolution: the transport solves the closure's equations. (ii) The code follows the linear solution of the discretized equations to within 3\% in every bin, for both closures, all three
+injections and every resolution: its departures from the continuum closure are those of the
+discretization, which equation~(\ref{eq:app_glf}) and the floor describe to 30--40\% at
 $k\Delta x<1$. (iii) M1 is not converged at $k\lambda\gg1$. At
-$k\lambda=10$ and $\lambda=L/4$ it is 4.9, 3.7, 2.6 and 1.8 times equation~(\ref{eq:app_m1}) at $32^3$,
-$64^3$, $128^3$ and $256^3$ (OTVET: 1.8, 1.6, 1.4, 1.2 times equation~\ref{eq:app_otvet}), and it crosses
-above the exact solution at $k\Delta x\approx1.3$ at every resolution and both $\lambda$. Its agreement with
+$k\lambda=10$ and $\lambda=L/4$ it is 4.0, 3.1, 2.2 and 1.7 times equation~(\ref{eq:app_m1}) at $32^3$,
+$64^3$, $128^3$ and $256^3$ (OTVET: 1.5, 1.4, 1.3, 1.2 times equation~\ref{eq:app_otvet}), and it crosses
+above the exact solution at $k\Delta x\approx2.3$ at every resolution and both $\lambda$. Its agreement with
 the exact solution at $\lambda=L/4$ is produced by the two numerical terms, and it converges away from it
 at about first order in $\Delta x$. (iv) For $\lambda=L$ OTVET is converged, within 20\% of
-equation~(\ref{eq:app_otvet}) and 1.6--2.3 times the exact solution. (v) A second-order scheme
+equation~(\ref{eq:app_otvet}) and 1.6--2.3 times the exact solution at $k\Delta x<1$. (v) A second-order scheme
 (monotonized-central reconstruction, Heun step; not used in the suite) lowers M1's $T$ by factors of
-1.1--1.9 at $k\Delta x=0.1$--0.8 and leaves the floor; injecting before the transport removes the floor and
+1.1--2.4 at $k\Delta x=0.1$--0.8 and leaves the floor; injecting before the transport removes the floor and
 never crosses the exact solution, but leaves dense source cells neutral in full runs. The shrinking of M1's
 deficit toward high $k$ in Fig.~\ref{fig:pkg} is therefore numerical, and a converged M1 would have
 less small-scale power than ours.
@@ -137,14 +159,13 @@ to $3\times10^{-7}$.
 emitted, absorbed, redshifted and in flight balance to six digits.
 (4) An ionization front in a uniform medium at $\chat=0.1c$ follows the finite-speed solution
 $R(t)=R_\infty(t-R/\chat)$ (Shapiro et al.\ 2006), where $R_\infty$ is the front for infinite speed: the
-radius is 36\% high at $\chat t=2$ cells, and 3\% and 0.3\% high at $\chat t=10$ and 30 cells for M1
-(1.6\% and $-0.6$\% for OTVET; 1.7\% and 0.2\% for the rays).
+radius is 37\% high at $\chat t=2$ cells, and 5\% and 0.9\% high at $\chat t=10$ and 30 cells for M1
+(4\% and 0.1\% for OTVET; 1.7\% and 0.2\% for the rays).
 (5) In a dense-clump shadow test in the spirit of Test~3 of \citet{iliev06}, but with a
 point source, the rays cast a sharp, cone-shaped shadow. M1 casts a softer one into which
 some radiation leaks (4\% ionized on the axis), as moment methods tend to
-\citep{rosdahl13}. OTVET keeps the shadow nearly as dark as the rays (0.4\% versus 0.0\% for rays), as might expected since OTVET
+\citep{rosdahl13}. OTVET keeps the shadow nearly as dark as the rays (0.5\% versus 0.0\% for rays), as might expected since OTVET
 tensor is exact for a single source but the Lax-Friedrichs solver is more diffusive. %Behind a dense clump lit by one source, the mean ionized fraction on the axis is 0.000 for the rays, 0.044 for M1 and 0.004 for OTVET.
 %(6) With 16 sources in a lognormal density field, M1 and OTVET are 6\% and 3\% above the rays in ionized
 %fraction at half ionization, and 18--19\% of the cells differ from the rays by more than 0.1 in
 %$x_{\rm HII}$, against 6\% between two ray runs with different HEALPix orientations.
-

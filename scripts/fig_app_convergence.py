@@ -7,11 +7,11 @@ reads data/convergence/T_N<N>_l{4,1}.txt (tools/analysis/moment_transfer.py of
 NewRadHydroCode, branch moment-order2), writes figures/fig_app_convergence.{pdf,png}
 
 Columns: M1, OTVET, rays. Rows: lambda = L/4, lambda = L. Per resolution: the code
-with the default settings (first order, inject after the transport), and the
-exact linear solution of the discrete scheme (data/convergence/Tlin_N*.txt,
-scripts/transfer_exact_linear.py). --variants adds, at the reference
-resolution of each row, injection before the transport (with its exact
-linear solution) and second order.
+with the settings of the suite (first order, first-cell injection: moment_inject = 2
+of NewRadHydroCode), and the exact linear solution of the discrete scheme
+(data/convergence/Tlin_N*.txt, scripts/transfer_exact_linear.py). --variants adds,
+at the reference resolution of each row, injection after and before the transport
+(each with its exact linear solution) and second order with the first-cell injection.
 
 --inject2: the same figure for the injection over the sources' first cell of
 travel (moment_inject = 2 of NewRadHydroCode, docs/rt_moments.md section 10):
@@ -62,6 +62,8 @@ POOLS = (8, 15, 64, 120)
 RCOL = {8: "#f2b28a", 15: "#e57a3c", 64: "#b24a17", 120: "#6b2706"}  # a second hue, light to dark
 SIG0 = 0.95  # rms per cell of the ray noise times sqrt(rays per cell), scripts/ray_noise.py
 SRC = 512.0  # cells per source in the ray test: P_L / Lbar^2 = SRC cells
+DASHDOT = (0, (4, 1.2, 1, 1.2))  # linear solution, injection after the transport
+DOT = (0, (1, 1.2))  # linear solution, injection before the transport
 
 
 def load_lin(N, frac, stem):
@@ -127,13 +129,15 @@ for ir, frac in enumerate((4, 1)):
             f = 1 - np.exp(-1 / lam)
             kl = d["k*lam"]
             t = np.loadtxt(os.path.join(here, "..", "data", "convergence", "Tlin_N%d_l%d.txt" % (N, frac)))
-            jc = 1 if m == "m1" else 3  # columns: k lam, m1 inj1, m1 inj0, otvet inj1, otvet inj0
-            p.loglog(t[:, 0], t[:, jc], color=COL[N], lw=1.1, zorder=2.5)
+            # columns: k lam, m1 inj1, m1 inj0, otvet inj1, otvet inj0, m1 inj2, otvet inj2
+            jc = 1 if m == "m1" else 3
+            p.loglog(t[:, 0], t[:, 5 if m == "m1" else 6], color=COL[N], lw=1.1, zorder=2.5)
             if variants and N == NREF:
-                p.loglog(t[:, 0], t[:, jc + 1], color=COL[N], lw=1.1, ls=(0, (1, 1.2)), zorder=2.5)
-            p.loglog(kl, d[m + "_inj1_o1"], ls="none", marker="o", ms=4.2, color=COL[N], mec="white", mew=0.5, zorder=3)
+                p.loglog(t[:, 0], t[:, jc], color=COL[N], lw=1.0, ls=DASHDOT, zorder=2.4)
+                p.loglog(t[:, 0], t[:, jc + 1], color=COL[N], lw=1.0, ls=DOT, zorder=2.4)
+            p.loglog(kl, d[m + "_inj2_o1"], ls="none", marker="o", ms=4.2, color=COL[N], mec="white", mew=0.5, zorder=3)
             if variants and N == NREF:
-                for key, mk in ((m + "_inj0_o1", "o"), (m + "_inj1_o2", "s")):
+                for key, mk in ((m + "_inj1_o1", "^"), (m + "_inj0_o1", "o"), (m + "_inj2_o2", "s")):
                     ok = d["r_" + key] > 0.5
                     p.loglog(kl[ok], d[key][ok], ls="none", marker=mk, ms=4.6, mfc="none", mec=COL[N], mew=1.0, zorder=4)
         # analytic curves on the finest grid's k range, extended to the coarsest's first bin
@@ -178,19 +182,15 @@ h += [Line2D([], [], ls="-" if order2 and not lin2 else "none", lw=0.9, marker="
                     r"code, first-cell injection, $%d^3$" if inject2 else r"code, $%d^3$") % N) for N in NS
       if not inject2 or load(N, 4, T2) is not None]
 ax[0, 0].legend(handles=h, fontsize=7.4, loc="lower left", frameon=False, handlelength=1.8, labelspacing=0.35)
-h = [Line2D([], [], color=COL[NREF], lw=1.1, label="linear theory of the\ndiscretized equations" +
-            (",\nlimiter inactive" if order2 else ""))] if lin2 or not order2 else []
-if variants and order2:
-    h += [Line2D([], [], ls=(0, (2.5, 1.5)), lw=0.9, color=COL[NREF], marker="D", ms=3.8, mfc="white", mec=COL[NREF],
-                 label=r"$1^{\rm st}$ order, first-cell injection," + "\nsame resolution (same colour)")]
-elif variants and inject2:
-    h += [Line2D([], [], ls="none", marker="D", ms=4.0, mfc="none", mec=COL[NREF],
-                 label=r"inject after (the suite), $%d^3$" % NREF),
-          Line2D([], [], ls="none", marker="o", ms=4.6, mfc="none", mec=COL[NREF], label=r"inject before, $%d^3$" % NREF)]
-elif variants:
-    h += [Line2D([], [], ls="none", marker="o", ms=4.6, mfc="none", mec=COL[NREF], label=r"inject before, $%d^3$" % NREF),
+h = [Line2D([], [], color=COL[NREF], lw=1.1, label="linear theory of the\ndiscretized equations")]
+if variants:
+    h += [Line2D([], [], color=COL[NREF], lw=1.0, ls=DASHDOT, marker="^", ms=4.6, mfc="none", mec=COL[NREF],
+                 label=r"inject after, $%d^3$" % NREF),
+          Line2D([], [], color=COL[NREF], lw=1.0, ls=DOT, marker="o", ms=4.6, mfc="none", mec=COL[NREF],
+                 label=r"inject before, $%d^3$" % NREF),
           Line2D([], [], ls="none", marker="s", ms=4.6, mfc="none", mec=COL[NREF], label=r"$2^{\rm nd}$ order solver, $%d^3$" % NREF)]
-ax[1, 0].legend(handles=h, fontsize=7.4, loc="lower left", frameon=False, handlelength=1.8, labelspacing=0.35)
+ax[1, 1 if variants else 0].legend(handles=h, fontsize=7.4, loc="lower left", frameon=False,
+                                   handlelength=3.0 if variants else 1.8, labelspacing=0.35)
 h = [Line2D([], [], ls="none", marker="o", ms=4.5, color=RCOL[f],
             label=r"Rays, $%d^3$, pool %d%s" % (NREF, f, {15: " (suite)", 64: " (original)"}.get(f, ""))) for f in POOLS]
 ax[0, 2].legend(handles=h, fontsize=7.4, loc="lower left", frameon=False, handlelength=1.8, labelspacing=0.35)
