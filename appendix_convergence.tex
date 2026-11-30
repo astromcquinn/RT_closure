@@ -6,7 +6,7 @@
 \centering
 \includegraphics[width=0.9\linewidth]{figures/fig_app_convergence.pdf}
 \caption{Transfer function from the sources to the photon density for a uniform mean free path $\lambda$,
-with a source in every cell: M1 (left) and OTVET (right), $\lambda=L/4$ (top) and $\lambda=L$ (bottom), where $L$ is the box size.
+with a source in every cell: M1 (left), OTVET (middle) and Rays (right), with $\lambda=L/4$ (top) and $\lambda=L$ (bottom), where $L$ is the box size.
 Black: the exact solution, equation~(\ref{eq:app_exact}). Dashed: the linear solution of each closure in
 the continuum, equations~(\ref{eq:app_m1}) and (\ref{eq:app_otvet}). Filled blue circles: our moment
 transport with the settings of the suite and a source in every cell, at $32^3$ to $256^3$ cells (light to
@@ -132,6 +132,9 @@ $\sigma\simeq0.95\,n_{\rm ray}^{-1/2}$ of $\bar N$ per cell and substep, where $
 of rays per cell: $\sigma=0.27$ for the suite's pool of 15 ($n_{\rm ray}=12.6$), and 0.38, 0.14--0.18 and
 0.11--0.14 for pools of 8, 64 and 120. It adds $\sigma^2\Delta x^3$ to $P_N/\bar N^2$, and falls by a
 factor of 1.5 ($\lambda=L/4$) to 2.5 ($\lambda=L$) when $N$ is averaged over 16 substeps.
+The pool is also adequate in full reionization runs at the resolution of the suite (a $20\mpch$ box on a
+$256^3$ grid, with otherwise similar settings): a pool of 15 gives the $\Gamma_{\rm HI}$ power of a pool of
+120 to within 5\% at $k\le2\hmpc$ during reionization, and to within 20\% after overlap.
 
 \emph{Results.} (i) At $k\lambda\lesssim2$ M1 is within 6\% and OTVET within 10\% of its continuum
 solution at every resolution: the transport solves the closure's equations. (ii) The code follows the linear solution of the discretized equations to within 3\% in every bin, for both closures, all three
