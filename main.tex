@@ -5,6 +5,9 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \setcitestyle{authoryear,round,semicolon}
+% openjournal.cls lets the gap below a top float shrink to about -1.7 lines (-\baselineskip + 7mm minus 10mm),
+% so on a tight page the text runs into the caption: keep the class's natural gap and stretch, without the shrink
+\setlength{\textfloatsep}{\dimexpr7mm-\baselineskip\relax plus 10mm}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
 % ADS journal macros used by refs.bib (a journal class defines them; \providecommand leaves those)
