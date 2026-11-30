@@ -169,3 +169,17 @@ tensor is exact for a single source but the Lax-Friedrichs solver is more diffus
 %(6) With 16 sources in a lognormal density field, M1 and OTVET are 6\% and 3\% above the rays in ionized
 %fraction at half ionization, and 18--19\% of the cells differ from the rays by more than 0.1 in
 %$x_{\rm HII}$, against 6\% between two ray runs with different HEALPix orientations.
+
+\emph{Injection in the reionization runs.} We also ran M1, OTVET, Screen and Cone of the suite with the
+sources injected into their own cells after the transport, in place of the first-cell injection. The
+differences are small and are not shown in the figures. With injection after the transport the runs reach
+a given $\xv$ earlier by at most 0.02 in redshift. During reionization ($z=6.48$--5.24) the power of
+$\Gamma_{\rm HI}$ at $k=5$--$8\hmpc$ is higher by 4--25\% for M1, 13--31\% for OTVET and 8--20\% for Screen
+and Cone, as the source cells then hold a full substep's emission. At $k\le2\hmpc$ it is within 17\% for M1,
+14\% for OTVET and 5\% for Screen and Cone, and $r(k)$ with the rays changes by less than 0.02, except for
+M1 at $k\le0.5\hmpc$ at $z=5.24$, where it is lower by up to 0.06. The $x_{\rm HII}$ spectra agree to 4\%,
+and $r(k)$ to 0.03, at $z\ge5.70$. At $z=5.24$, when these runs are slightly further into overlap, their
+$x_{\rm HII}$ power is lower by 18--24\% for M1, 7--14\% for OTVET and 4--11\% for Screen and Cone, and
+$r(k)$ by up to 0.1. These differences are small beside those between the methods, with one exception: at
+$z\ge5.70$ M1's $\Gamma_{\rm HI}$ power at $k=5$--$8\hmpc$ is 1--16\% above the rays' with injection after
+the transport and 1--14\% below it with the first-cell injection.
