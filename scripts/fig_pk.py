@@ -14,10 +14,12 @@ Both figures stop at k = KMAX = 10 h/Mpc (user, 2026-11-28); --kmax 0 draws ever
 k of the data files (to the Nyquist frequency, 40 h/Mpc, and beyond).
 
 The moment runs of the data files inject their sources over the first cell of
-travel (moment_inject = 2 of NewRadHydroCode; user, 2026-11-30). The runs INJ1
-(M1 and OTVET) are also drawn with the injection after the transport, as thin
-dashed curves in the run's colour, from the same panels of data/<name>_inj1.txt
-(the data files as they were before); --no-inj1 leaves them out.
+travel (moment_inject = 2 of NewRadHydroCode; user, 2026-11-30). --inj1 also
+draws the runs INJ1 (M1 and OTVET) with the injection after the transport, as
+thin dashed curves in the run's colour, from the same panels of
+data/<name>_inj1.txt (the data files as they were before). The paper's figures
+are drawn without it (user, 2026-11-30: the curves are too hard to tell apart;
+the comparison is described in the appendix instead).
 
 usage: python3 scripts/fig_pk.py   (writes figures/fig2_pk_xHII.{pdf,png} and
        figures/fig4_pk_gamma.{pdf,png})
@@ -250,13 +252,13 @@ def main():
     ap.add_argument("--ratio-ylim", default="0.3,3", help="the P/P_rays axis of the x_HII figure")
     ap.add_argument("--only", choices=("all", "xhii", "gamma"), default="all")
     ap.add_argument("--kmax", type=float, default=KMAX, help="largest k drawn, h/Mpc (0: all)")
-    ap.add_argument("--no-inj1", action="store_true", help="without the injection-after-transport curves")
+    ap.add_argument("--inj1", action="store_true", help="add the injection-after-transport curves of the runs INJ1")
     a = ap.parse_args()
     if a.only in ("all", "xhii"):
         lo, hi = (float(v) for v in a.ratio_ylim.split(","))
-        fig_xhii(a.xhii_data, os.path.join(FIG, a.xhii_out), (lo, hi), a.kmax, not a.no_inj1)
+        fig_xhii(a.xhii_data, os.path.join(FIG, a.xhii_out), (lo, hi), a.kmax, a.inj1)
     if a.only in ("all", "gamma"):
-        fig_gamma(a.kmax, not a.no_inj1)
+        fig_gamma(a.kmax, a.inj1)
 
 
 def inj1_blocks(path, heads, on=True):
@@ -268,7 +270,7 @@ def inj1_blocks(path, heads, on=True):
     return [b1[h] for h in heads]
 
 
-def fig_xhii(path, out, ylim_ratio, kmax=KMAX, inj1=True):
+def fig_xhii(path, out, ylim_ratio, kmax=KMAX, inj1=False):
     bx = read_blocks(path)
     xv = read_xv(path)
     heads = {int(re.match(r"# step (\d+)", h).group(1)): h for h in bx}
@@ -281,7 +283,7 @@ def fig_xhii(path, out, ylim_ratio, kmax=KMAX, inj1=True):
                blocks1=inj1_blocks(path, [heads[s] for s in steps], inj1))
 
 
-def fig_gamma(kmax=KMAX, inj1=True):
+def fig_gamma(kmax=KMAX, inj1=False):
     bs = read_blocks(os.path.join(DATA, "pk_suite.txt"))
     gam = [h for h in bs if h.startswith("# gamma")]
     titles = []
