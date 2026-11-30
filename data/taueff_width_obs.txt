@@ -1,6 +1,8 @@
 # Bosman et al. 2022 (XQR-30; arXiv 2108.03699v2), Fig. A1: tau_eff CDFs in fixed 50 cMpc/h bins, read from the PDF's vector paths
 # (each CDF step is one sightline; N from the step sizes). Made 2026-11-13 on klone, radhydro/work/bosman22/{bz_extract,bz_width}.py
 # lo: non-detections at the detection limit (upper CDF); hi: at infinity (lower CDF)
+# Checked 2026-11-30 against the published version (MNRAS 514, 55, Fig. A1; scripts/bosman22_figA1_check.py): N equals N_los of their
+# Table A1 in every bin, and both widths of every bin agree to 0.0013 or better. The values below are unchanged.
 # bootstrap over sightlines, 20000 resamples: 16/50/84 % of the resampled width
 # columns: z zlo zhi N n_nondet width_lo b16 b50 b84 width_hi b16 b50 b84
 5.001 4.932 5.069 37 0 0.6306 0.4891 0.6060 0.6901 0.6306 0.4881 0.6043 0.6871
