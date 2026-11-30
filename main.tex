@@ -240,7 +240,7 @@ no cutoff.}  The receivers' cone light is interpolated to every cell (with trili
 \end{itemize}
 The wall time of every moment run is 12--13 hours on 192 cores (9--10 hours with the sources injected after the transport; our first-cell injection is a serial loop), and the ray runs take 21--22 hours. While computing the Eddington tensor is only $\sim 10-20\%$ of the compute time for the moment runs, its computation takes twice as long for Screen as OTVET, and $3\times$ as long for Cone as OTVET. M1 needs no separate tensor calculation. Wh
 
-We also compare the radiative transfer models with21cmFAST \citep{mesinger11,murray20}, which does no radiative
+We also compare the radiative transfer models with 21cmFAST \citep{mesinger11,murray20}, which does no radiative
 transfer. Instead, it smooths the matter density field on spheres of decreasing radius
 around each cell, computes the ionizing photons that the halos inside
 each sphere produce, and marks the cell ionized if, on any sphere, they
@@ -330,10 +330,10 @@ ionized fraction, especially after reionization \citet{wu21}. Figure~\ref{fig:ma
 same slab, relative to the rays' median in the ionized gas. The median $\Gamma_{\rm HI}$ of the ionized cells
 ($x_{\rm HI}<10^{-2}$; Fig.~\ref{fig:hist}, middle) is within 10\% of the rays' at every snapshot from
 $z=6.9$ to 5 for M1, the cone and the case A + RR rays, while OTVET and the
-screen are 10--30\% low at $z=5.2$--6.2.  This holds up in both motivated source photon injection schemes discussed in the appendix\footnote{However, not the scheme that inject before transport where the source cell is not ionized before the sources photons are moved forward one timestep where, in $256^3$ runs of a 20\,Mpc/$h$ box, M1's median $\Gamma_{\rm HI}$ is 17\% above the Rays' at $\xv\approx0.8$ and 36\% above after overlap (2\% and 8\% with the first-cell injection), and the cells that host sources are three to four times more neutral than with the other two schemes.}  The spatial distribution of  $\Gamma_{\rm HI}$ , however, differs considerably between the methods. Inside the
-bubbles, the Rays, the Cone and the case A + RR Rays show a rate that
+screen are 10--30\% low at $z=5.2$--6.2.  This holds up in both motivated source photon injection schemes discussed in the appendix.\footnote{However, not the scheme that inject before transport where the source cell is not ionized before the sources photons are moved forward one timestep where, in $256^3$ runs of a 20\,Mpc/$h$ box, M1's median $\Gamma_{\rm HI}$ is 17\% above the Rays' at $\xv\approx0.8$ and 36\% above after overlap (2\% and 8\% with the first-cell injection), and the cells that host sources are three to four times more neutral than with the other two schemes.}  The spatial distribution of  $\Gamma_{\rm HI}$ , however, differs considerably between the methods. Inside the
+bubbles, the Rays runs as well as the Cone show a rate that
 falls away from each source: the proximity zones are resolved. M1 fills its
-bubbles with a more uniform rate. OTVET has the Rays'
+bubbles with a more uniform rate and has large-coherent excesses in locations where the radiation should be underdense such as the bottom right at $z=4.99$. OTVET has the Rays'
 structure inside the bubbles but at a lower level, as it over-counts distant sources, which reduces the local enhancements. The screen gives
 a more mottled field during reionization, its single attenuation length
 over-weighting the nearest sources where the local mean free path is longer. After overlap ($z=4.99$, bottom row), OTVET is the most inhomogeneous: its tensor counts only the sources within half a box (the minimum-image cube around each cell), so once the photons' mean path exceeds that, it concentrates the light around the source clusters.
@@ -345,32 +345,25 @@ $k\le2\hmpc$, with $r\ge0.94$), and the cone the highest
 correlation ($r\ge0.97$) with 1.1--1.5 times the rays' power at $k=0.5$--$2\hmpc$.
 The screen has 2--3 times the rays' power at $k\approx2\hmpc$, the
 mottling of Figure~\ref{fig:mapsg}. M1 is 20--40\% low, and its
-correlation with the rays falls to 0.6--0.7 at $k=0.5$--$1\hmpc$, the
-scale on which its fronts are displaced. Near the end ($\xv=0.96$), OTVET
-and the screen have 1.2--2.1 times the rays' power at $k=0.5$--$2\hmpc$
-and M1 0.4 times, while the cone has 1.1--1.4 times and keeps
-$r\ge0.94$.
+correlation coefficient with the rays falls to $\approx 0.5-0.7$ over $k=0.3$--$3\hmpc$. Near the end of reionization ($\xv=0.96$), OTVET
+and the screen have 1.2--2.1 times the power of Rays'
+and M1 $\approx 0.5$ times, while the cone has 1.1--1.4 times and keeps
+$r\ge0.94$.\todo{can you rewrite the last two sentences to be accurate but also I prefer keeping 1 significnat digit when possible}
 
 After overlap the methods separate sharply. At $z=4.99$ OTVET has
 $\approx 4\times$ the rays' power over most of the wavenumbers shown, yet $r(k) \gtrsim 0.8$. This
-is the normalization error of \citet{wu21} where the fluctuations are overestimated once the box is larger than the mean free path (and underestimated in the other limit)  M1 errs the other way, with 3--10
+is the normalization error of \citet{wu21} where the fluctuations are overestimated once the box is larger than the mean free path (and underestimated in the converse limit).  M1 errs the other way, with 3--10
 times too little power at $k=0.5$--$2\hmpc$ and $r$ at significantly below unity at the large scales in the box. With one flux per cell, M1 cannot represent a source's light on top of a
-nearly isotropic background. M1's deficit shrinks toward higher $k$, whereas the linear solution of \citet{wu21} falls ever further below the exact one. This is numerical rather than a property of the closure. In a uniform-opacity test of our transport (Appendix~\ref{app:convergence}) with many sources and the mean free path equal to the box, the numerical diffusion of the first-order scheme and the injection of the sources' photons after the transport both raise M1's fluctuations at high $k$: at fixed $k\lambda\approx14$ their amplitude relative to exact falls from 0.59 to 0.20 as the resolution increases eightfold ($32^3$ to $256^3$ cells), toward the 0.13 of the linear solution. The ray tracer in the same test shows no such excess: the part of its field that is correlated with the sources is within 13\% of the exact solution at every $k$, and the remainder is white noise of rms $\approx n_{\rm ray}^{-1/2}$ per cell from the finite number of rays (Fig.~\ref{fig:app_conv}, right). The deficit we find for M1 at $k\le2\hmpc$ is therefore likely smaller than that of a converged M1 solver. The new closures reduce both errors. The
-screen and the cone do better and have similar cross correlation coefficients.
-
-{\bf not sure if we keep this paragraph} The closures built on the thin tensor (OTVET, the screen and the cone) also share an excess of 1.5--3.6 times the rays' power at $k\approx5\hmpc$ at every epoch,
-rising at higher $k$; M1 does not (0.6--1.1). It comes from the source cells, which hold their
-own photons for one absorption step and are brighter than in the rays,
-not from the closures: capping $\Gamma$ at $3\langle\Gamma\rangle$
-removes it and leaves the ranking of the methods at $k\lesssim2\hmpc$ unchanged. \textcolor{red}{[The cap test was done on the earlier suite, where M1 shared the excess. In this suite it does not, which suggests the excess comes from the thin tensor's light near the sources rather than the source cells. Redo the cap test on the late-end suite, or reword.]} 
+nearly isotropic background. M1's and OTVET's difference with Rays shrinks toward higher $k$, whereas \citet{wu21} argued that they should predict too little power relative to exact radiative transfer. This we think owes to numerical diffusion that is very present in these moment solvers. The importance of nucmerical diffusion is detailed in Appendix~\ref{app:convergence}) studying a problem with a uniform mean free path; we even show that it is quite large for a second order transport method and not just the first-order transport codes used here and for all reionization simulations.  Appendix~\ref{app:convergence}) shows that the Rays method is much less diffusive.
 
 
-Case-A recombination
-with the recombination radiation transported changes the rays' power by
-only 3--13\% at $k\ge0.5\hmpc$, less than any closure does, and leaves the one-point distribution almost unchanged (widths within 0.02\,dex).
 
 
-Figure~\ref{fig:taueff} shows the 1-point distributions of $\Gamma_{\rm HI}$ after overlap at $z=4.99$.  The agreement between the emethods is better before overlap.  Other than cone, all the closure methods do not predict the tail to small underdensities and, other than M1, somewhat overpredict the overdensities.  This is because they don't attenuate properly the radiation into more opaque regions and remaing neutral regions (0.08\% of the volume is neutral in rays, whereas in M1, OTVET, screen it's zero and cone is $0.02$).\footnote{The mean free path is set by optically thin regions and so, despite this, the mean free path is the same between the runs.}  Note that the axis is logged, and so this tail occurpies a small fraction of the volume. OTVET overpredicts the overdense tail because after the mean free path becomes larger than the box, it waits too heavily local contributions to the flux.  In M1, a point source’s light perturbing a nearly isotropic background spreads isotropically instead of streaming outward, resulting in an excess falling off as $r^{-1}$ rather than $r^{-2}$, resulting in fewer high-$\Gamma_{\rm HI}$ pixels.
+
+%Case-A recombination with the recombination radiation transported changes the rays' power by only 3--13\% at $k\ge0.5\hmpc$, less than any closure does, and leaves the one-point distribution almost unchanged (widths within 0.02\,dex).
+
+
+Figure~\ref{fig:taueff} shows the 1-point distributions of $\Gamma_{\rm HI}$ after overlap at $z=4.99$.  The agreement between the methods is better before overlap.  Other than cone, all the closure methods do not predict the tail to small underdensities and, other than M1, somewhat overpredict the overdensities.  This is because they don't attenuate properly the radiation into more opaque regions and remaing neutral regions (0.08\% of the volume is neutral in rays, whereas in M1, OTVET, screen it's zero and cone is $0.02$).\footnote{The mean free path is set by optically thin regions and so, despite this, the mean free path is the same between the runs.}  Note that the $y$-axis is logged, and so this tail occupies a small fraction of the volume. OTVET overpredicts the overdense tail because after the mean free path becomes larger than the box, it weights too heavily local contributions to the flux.  In M1, a point source’s light perturbing a nearly isotropic background spreads isotropically instead of streaming outward, resulting in an excess falling off as $r^{-1}$ rather than $r^{-2}$, resulting in fewer high-$\Gamma_{\rm HI}$ pixels.
 
 
 
@@ -386,16 +379,18 @@ equals \citet{bosman22}'s. Brown, open symbols: the rays' simulation with fluctu
 $\tau_{\rm eff}$ in fixed $50\mpch$ bins (their Fig.~A1), with non-detections at the detection limit; error bars, the
 16--84\% range of a bootstrap over sightlines; dotted, the width with the
 non-detections at $\tau_{\rm eff}=\infty$ (arrow: unbounded).
-\draft{values read from the vector CDFs of the arXiv PDF, each step one sightline; the
+\todo{values read from the vector CDFs of the arXiv PDF, each step one sightline; the
 online tables would be better}}
 \label{fig:taueff}
 \end{figure}
 
 
 
-These differences in $\Gamma_{\rm HI}$ could affect the observables: the mean free path and the Ly$\alpha$ forest transmission. For the latter we use the scatter of $\tau_{\rm eff}$ over $50\mpch$ segments, whose large fluctuations cannot be explained by the IGM density alone \citep{becker15,bosman18,eilers18,bosman22} and have been the main evidence that reionization ends below $z\approx5.5$ \citep{kulkarni19,keating20,bosman22}. The right panel of Fig.~\ref{fig:hist} shows that the mean free path is similar in every run; at $z\le5.5$ the moment methods' is 9--35\% longer than the rays'. 
+These differences in $\Gamma_{\rm HI}$ could affect the observables: the mean free path and the Ly$\alpha$ forest transmission. For the latter we use the scatter of $\tau_{\rm eff}$ over $50\mpch$ segments, whose large fluctuations cannot be explained by the IGM density alone \citep{becker15,bosman18,eilers18,bosman22}.  This summary statistic has been one of the primary ones used to argue that reionization ends below $z\approx5.5$ \citep{kulkarni19,keating20,bosman22}. \todo{cite D'Aloisio too!} This statistic depends in part on the mean free path: the right panel of Fig.~\ref{fig:hist} shows that the mean free path is similar in every run; at $z\le5.5$ the moment methods' is 10--40\% longer than the rays'.\todo{be more specific regarding the last stence} 
 
-The right panel of Fig.~\ref{fig:taueff} shows that the 84--16\% width of the $\tau_{\rm eff}$ distribution, with every run rescaled to the observed mean flux, changes by less than 20\%.  Part of this is that much of the fluctuations are driven by ionization: the difference between `rays, uniform $\Gamma_{\rm HI}$', which sets the photoionization rate in every ionized cell to be uniform in processing, and the other curves shows the effect of $\Gamma_{\rm HI}$ fluctuations.  Many of the moment methods miss the correct amount of this effect by almost a factor two. Suprisingly, M1 is rather similar to rays despite it having the most discrepant $\Gamma_{\rm HI}$ field -- this is likely because the large-scale amplitude of $\delta_{\Gamma_{\rm HI}}$ is less discrepant and less correlated with density.  Interestingly, at late times the   $\Gamma_{\rm HI}$ fluctuations counteracts denstiy fluctuations and lead to a narrower PDF in most of the models.  However, his comparison uses a very small $40\hmpc$ box that certainly is underestimating the effect of these fluctuations needed to understand the effect in $50\hmpc$ skewers \citep{davies16,davies17}. We expect in larger box sizes that better captures  $\Gamma_{\rm HI}$ fluctuations, the discrepancies in $\tau_{\rm eff}$ will be enhanced.
+The right panel of Fig.~\ref{fig:taueff} shows that the 84--16\% width of the effective optical depth distribution in $50 \hmpc$ skewers through the Ly$\alpha$ forest, with every run rescaled to the observed mean flux, changes by less than 20\%.  This comparison is done by rescaling the overall amplitude of the ionizing background in the simulations to match the observed effective optical depth, but our results are similar if we don't do this \todo{check this}.  The width of this distribution is driven by how much of the fluctuations are driven by ionization: the difference between `Rays, uniform $\Gamma_{\rm HI}$', which sets the photoionization rate in every ionized cell to be uniform in post-processing, and the other curves shows the effect of $\Gamma_{\rm HI}$ fluctuations.  Many of the moment methods miss the correct amount of this effect by almost a factor two. Surprisingly, M1 is rather similar to rays despite it having the most discrepant $\Gamma_{\rm HI}$ field -- this is likely because the large-scale amplitude of $\delta_{\Gamma_{\rm HI}}$ is less discrepant in power and also less correlated with density than the true radiation field.  Interestingly, at $z\lesssim 5.3$ in these simulations, the $\Gamma_{\rm HI}$ fluctuations counteract density fluctuations and lead to a narrower  $\tau_{\rm eff}$  distribution  in most of the models.  %However, this comparison uses a very small $40\hmpc$ box that certainly is underestimating the effect of these fluctuations needed to understand the effect in $50\hmpc$ skewers \citep{davies16,davies17}. We expect in larger box sizes that better captures  $\Gamma_{\rm HI}$ fluctuations, the discrepancies in $\tau_{\rm eff}$ will be enhanced.  
+
+Also shown is the effect of turning off temperature fluctuations `Rays, uniform $\Gamma_{\rm HI}$ and $T$' \todo{ what temeprature } and the effect of setting all gas to be photoionized uniform $\Gamma_{\rm HI}$, $T$, no neutral gas'.  We can see that after turning off each effect the effect on the distribution of $\tau_{\rm eff}$ is the similar, with the largest being $\Gamma_{\rm HI}$ fluctuations.   At one point, each of these individual effects were hyothesized as driving the observed distribution of $\tau_{\rm eff}$.  Now, the best solution  seems to be that each of them work in tandem! \todo{add cites to these paragraphs} However, note that the differences between having no fluctuations in $\Gamma_{\rm HI}$ and the full field is comparable to the differences between some of the moment methods.  Thus, any study of $\tau_{\rm eff}$ that uses moment codes will likely have significant modeling errors for the contribution of $\Gamma_{\rm HI}$ to the  
 
 %Despite having smaller $\Gamma_{\rm HI}$ fluctuations, M1's is the broadest (2--7\% above the rays'), OTVET's and the screen's the narrowest (up to 14 and 18\% below), and the cone's is within 12\%. This ordering is the reverse of that of the $\Gamma_{\rm HI}$ power. After overlap $\Gamma_{\rm HI}$ and the density of a segment are correlated ($\tau\propto\rho^2/\Gamma_{\rm HI}$), so a method with too much $\Gamma_{\rm HI}$ power near the sources narrows the distribution, and one with too little broadens it. The $\tau_{\rm eff}$ scatter therefore appears insensitive to the closure: even M1 reproduces the rays' width to better than 10\%. These results even hold if we don't rescale the flux to that observed.
 
