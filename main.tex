@@ -238,14 +238,13 @@ cones' light in the ionized cells equals the photons the solution holds
 there; when it does not exceed them, as during most of overlap, there is
 no cutoff.}  The receivers' cone light is interpolated to every cell (with trilinear weighting) and added to the optically thin light from within 8 cells, and the sum gives the cell's tensor.
 \end{itemize}
-The wall time of every moment run is 9--10 hours on 192 cores, and the ray runs take 21--22 hours. M1 needs no separate tensor calculation. While it is only $\sim 10-20\%$ of the compute time for the moment runs, computing the Eddington tensor takes twice as long for Screen as OTVET, and $3\times$ as long for Cone as OTVET. 
+The wall time of every moment run is 9--10 hours on 192 cores, and the ray runs take 21--22 hours.\todo{update these and perhaps quote injection=1 and injection=2 results} ile computing the Eddington tensor is only $\sim 10-20\%$ of the compute time for the moment runs, its computation takes twice as long for Screen as OTVET, and $3\times$ as long for Cone as OTVET. M1 needs no separate tensor calculation. Wh
 
-We also compare the radiative transfer models with the excursion-set
-model of 21cmFAST \citep{mesinger11,murray20}, which does no radiative
+We also compare the radiative transfer models with21cmFAST \citep{mesinger11,murray20}, which does no radiative
 transfer. Instead, it smooths the matter density field on spheres of decreasing radius
 around each cell, computes the ionizing photons that the halos inside
 each sphere produce, and marks the cell ionized if, on any sphere, they
-outnumber the hydrogen atoms in it (assuming gas traces matter). We run it on the simulation's own
+outnumber the hydrogen atoms in it (assuming gas traces matter). This methodology is motivated by excursion set models for reionziation \citep{furlanetto04} We run it on the simulation's own
 density field, without recombinations, and with its default maximum
 radius $R_{\rm max}=15$\,Mpc (comoving), which stands in for the mean free path set
 by Lyman-limit systems and is within a factor of $2$ of the mean free path at the end of reionization at $z\approx 5.5$ in our runs. Its sources are matched to ours: the photons of
@@ -284,8 +283,7 @@ and the cross-correlation coefficient with the rays (bottom) at $z=6.48$,
 
 
 Figure~\ref{fig:maps} shows the ionized fraction in a $0.625\mpch$-thick slab through the
-box at three stages of reionization. All the RT methods agree reasonably well on the morphology: smoothed on scales above a few megaparsecs, their $x_{\rm HII}$ fields are
-nearly identical. Even 21cmFAST, which does no radiative transfer and instead assigns ionization based on source clustering, captures most of the structure, as has been shown previously \citep{zahn07,zahn11,mesinger11}.  Unlike these previous studies of 21cmFAST, this comparison is to simulations that have mean free paths that match observations and so is a more realistic comparison between these methods, although it is possible that the smaller boxsize of our simulations amplifies differences. The fraction of cells whose $x_{\rm HII}$ differs from the rays' by more than 0.5 is 2.0--2.2\% for Cone at $z=6.48$ and 5.70, 2.7--3.3\% for OTVET and the screen, 7.1--7.4\% for M1, and 17--21\% for 21cmFAST. % 1.9--2.0\% of the cells differ from the rays by more than 0.5 in $x_{\rm HII}$ for the cone at $z=6.48$ and 5.70, 2.6--2.9\% for OTVET and the screen, and 7.1--7.4\% for M1.
+box at three stages of reionization. All the RT methods agree reasonably well on the morphology, especially at $\xv \lesssim 0.8$. Even 21cmFAST, which does no radiative transfer and instead assigns ionization based on source clustering, captures most of the structure, as has been shown previously \citep{zahn07,zahn11,mesinger11}.  Unlike these previous studies of 21cmFAST, this comparison is to simulations that have mean free paths tuned to match observations and is therefore a more realistic comparison between these methods  The disagreement is larger than found in these previous studies, likely because of mean free path effects; however, it is possible that the smaller box size of our simulations amplifies differences.   More quantitatively, the fraction of cells whose $x_{\rm HII}$ differs from the rays' by more than 0.5 is 2.0--2.2\% for Cone at $z=6.48$ and 5.70, 2.7--3.3\% for OTVET and the screen, 7.1--7.4\% for M1, and 17--21\% for 21cmFAST. % 1.9--2.0\% of the cells differ from the rays by more than 0.5 in $x_{\rm HII}$ for the cone at $z=6.48$ and 5.70, 2.6--2.9\% for OTVET and the screen, and 7.1--7.4\% for M1.
 
 Of the closures, M1 departs most from the ray-tracing simulation (Rays), our proxy for the truth, although it is still much closer to the rays than 21cmFAST is. M1's local closure merges the
 light of several sources into one flux per cell, so its
