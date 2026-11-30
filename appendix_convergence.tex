@@ -6,7 +6,7 @@
 \centering
 \includegraphics[width=0.9\linewidth]{figures/fig_app_convergence.pdf}
 \caption{Transfer function from the sources to the photon density for a uniform mean free path $\lambda$,
-with a source in every cell: M1 (left) and OTVET (right), $\lambda=L/4$ (top) and $\lambda=L$ (bottom), where $L$ is the boxsize.
+with a source in every cell: M1 (left) and OTVET (right), $\lambda=L/4$ (top) and $\lambda=L$ (bottom), where $L$ is the box size.
 Black: the exact solution, equation~(\ref{eq:app_exact}). Dashed: the linear solution of each closure in
 the continuum, equations~(\ref{eq:app_m1}) and (\ref{eq:app_otvet}). Filled blue circles: our moment
 transport with the settings of the suite and a source in every cell, at $32^3$ to $256^3$ cells (light to
@@ -25,8 +25,8 @@ $\lambda=1/\kappa$ in a periodic box of side $L$. The moment transport routines 
 state with a source of random luminosity in every cell (30\% rms), and each substep (one cell of light
 travel, $\Delta t=\Delta x/\chat$, taken in four transport updates) ends with $N$ and $\mathbf F$ multiplied
 by $e^{-\Delta x/\lambda}$ in place of the chemistry. We measure
-$T(k)\equiv[P_N(k)/P_L(k)]^{1/2}$, normalized to unity as $k\to0$; with uniform opacity this is the
-$T_{\Gamma L}$ of Section~\ref{sec:conclusions}. Figure~\ref{fig:app_conv} compares it with the following
+$T(k)\equiv[P_N(k)/P_L(k)]^{1/2}$, normalized to unity as $k\to0$; with uniform opacity this is also the transfer function from the
+sources to $\Gamma_{\rm HI}$.\mnote{The text referred to ``the $T_{\Gamma L}$ of Section~\ref{sec:conclusions}'', which the main text never defines; reworded.} Figure~\ref{fig:app_conv} compares it with the following
 analytic results.
 
 \emph{Exact.} Each source contributes $L_se^{-r/\lambda}/(4\pi r^2\chat)$ to $N$, whose Fourier
@@ -51,7 +51,7 @@ the flux equation and gives \citep{wu21}
 \begin{equation}
 T_{\rm OTVET}(k)=\frac{1+2\pi^2k\lambda^2/(3L_{\rm O})}{1+k^2\lambda^2/3}.\label{eq:app_otvet}
 \end{equation}
-The extra term in the neumerator relative to M1 is $0.86\,(k\lambda)(\lambda/L)$: OTVET has too much structure once $\lambda$ approaches $L$.
+The extra term in the numerator relative to M1 is $0.86\,(k\lambda)(\lambda/L)$: OTVET has too much structure once $\lambda$ approaches $L$.
 
 \emph{Numerical diffusion.} We first take time as continuous, which shows how the discretization acts.
 The first-order Lax--Friedrichs flux through a cell face is
@@ -158,14 +158,14 @@ to $3\times10^{-7}$.
 (3) Results are identical for 1, 2 and 4 threads and across a restart, and in every run the photons
 emitted, absorbed, redshifted and in flight balance to six digits.
 (4) An ionization front in a uniform medium at $\chat=0.1c$ follows the finite-speed solution
-$R(t)=R_\infty(t-R/\chat)$ (Shapiro et al.\ 2006), where $R_\infty$ is the front for infinite speed: the
+$R(t)=R_\infty(t-R/\chat)$ \citep{shapiro06}, where $R_\infty$ is the front for infinite speed: the
 radius is 37\% high at $\chat t=2$ cells, and 5\% and 0.9\% high at $\chat t=10$ and 30 cells for M1
 (4\% and 0.1\% for OTVET; 1.7\% and 0.2\% for the rays).
 (5) In a dense-clump shadow test in the spirit of Test~3 of \citet{iliev06}, but with a
 point source, the rays cast a sharp, cone-shaped shadow. M1 casts a softer one into which
 some radiation leaks (4\% ionized on the axis), as moment methods tend to
-\citep{rosdahl13}. OTVET keeps the shadow nearly as dark as the rays (0.5\% versus 0.0\% for rays), as might expected since OTVET
-tensor is exact for a single source but the Lax-Friedrichs solver is more diffusive. %Behind a dense clump lit by one source, the mean ionized fraction on the axis is 0.000 for the rays, 0.044 for M1 and 0.004 for OTVET.
+\citep{rosdahl13}. OTVET keeps the shadow nearly as dark as the rays (0.5\% ionized on the axis, against 0.0\% for the rays), as might be expected since the OTVET
+tensor is exact for a single source, though the Lax--Friedrichs solver is more diffusive. %Behind a dense clump lit by one source, the mean ionized fraction on the axis is 0.000 for the rays, 0.044 for M1 and 0.004 for OTVET.
 %(6) With 16 sources in a lognormal density field, M1 and OTVET are 6\% and 3\% above the rays in ionized
 %fraction at half ionization, and 18--19\% of the cells differ from the rays by more than 0.1 in
 %$x_{\rm HII}$, against 6\% between two ray runs with different HEALPix orientations.
