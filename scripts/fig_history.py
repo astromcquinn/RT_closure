@@ -6,9 +6,9 @@ free path of every run.
   middle: the median Gamma_HI of the ionised cells (x_HI < 1e-2) against z,
           with the measurements of Gaikwad et al. 2023 (data/gamma_obs.txt,
           squares)
-  right:  lambda_mfp (912 A, pMpc) at the snapshots, as in fig_mfp_width.py
-          (open symbols: the exponential fit), with Becker et al. 2021
-          (squares) and Zhu et al. 2023 (diamonds)
+  right:  lambda_mfp (912 A, pMpc) at the snapshots, as in fig_mfp_width.py,
+          as lines without markers (user, 2026-11-30), with Becker et al.
+          2021 (squares) and Zhu et al. 2023 (diamonds)
 
 Data: data/history.txt, one line per run and snapshot,
   label  z  xHII_V  xHII_M  GammaHI_ion_med[s^-1]
@@ -77,9 +77,6 @@ def main():
         if key in lam:
             d = lam[key]
             ln, = a2.plot(d[:, 0], d[:, 1], color=c, ls=ls, lw=lw)
-            fit = d[:, 2] > 0
-            a2.plot(d[~fit, 0], d[~fit, 1], "o", color=c, ms=2.5)
-            a2.plot(d[fit, 0], d[fit, 1], "o", color=c, ms=2.5, mfc="white")
             handles.setdefault(label, ln)
     for ref, mk in [("Becker21", "s"), ("Zhu23", "D")]:
         if ref in lobs:
