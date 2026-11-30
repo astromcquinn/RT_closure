@@ -1,4 +1,4 @@
-# Made 2026-11-12 on klone from the late-end 512^3 suite (reion512late*, NewRadHydroCode main 6658086): igm_stats.py --taueff 50 --lya-only --nskew 8192 --seed 1, taueff_plot.py, taueff_z.py --norm --full (snapshots only); the split (reion512late_otvet_split) added 2026-11-15 with the same tools (/gscratch/astro/mcquinn/radhydro/runs/reion512late_figures/paper/split_data.sh); since 2026-11-19 the middle row (z ~ 5.70) takes OTVET, split, screen and cone at their step 84 (z = 5.694-5.695, from bit-for-bit reruns /gscratch/astro/mcquinn/radhydro/runs/<run>_z570 seen through /gscratch/astro/mcquinn/radhydro/runs/paper_view/<run>; data job paper_view/regen.sh) instead of step 83 (z = 5.75); since 2026-11-20 the cone is the no-blend cone (otvet_cone_blend = 0, the paper's cone closure): /gscratch/astro/mcquinn/radhydro/runs/reion512late_otvet_conenb, its z ~ 5.695 snapshot from the bit-identical rerun /gscratch/astro/mcquinn/radhydro/runs/reion512late_otvet_conenb_z570 seen through /gscratch/astro/mcquinn/radhydro/runs/paper_view/reion512late_otvet_conenb (data job /gscratch/astro/mcquinn/radhydro/runs/reion512late_figures/paper_nb/regen_nb.sh)
+# Made 2026-11-29 on klone: the fixed-mesh moment runs with moment_inject = 2 (M1 = reion512late_m1_fc, OTVET = reion512late_otvet_ga01_fc, screen = reion512late_otvet_screen_fc, cone = reion512late_otvet_conenb_fc; rays, split and case A as before); /gscratch/astro/mcquinn/radhydro/runs/inj2_suite/ana/paper_inj2/regen_inj2.sh, the commands of reion512late_figures/paper_nb/regen_nb.sh
 # taueff_z.py: tau rescaled to the Bosman+22 mean flux: tau_eff over 50 Mpc/h segments at the snapshots (full box, 3 x 8192 skewers, redshift space)
 # columns: label z tau16 tau50 tau84 width(84-16) lambda_mfp[pMpc] (interpolated)
 rays       4.987 1.559 1.854 2.208 0.649 17.58
@@ -6,31 +6,31 @@ rays       5.243 1.886 2.191 2.575 0.689 6.072
 rays       5.483 2.364 2.824 3.449 1.085 2.572
 rays       5.695 3.111 3.747 4.788 1.677 1.428
 rays       5.968 3.992 4.959 6.826 2.834 0.7593
-M1         4.987 1.546 1.854 2.226 0.68 19.18
-M1         5.243 1.871 2.193 2.606 0.735 7.296
-M1         5.483 2.361 2.831 3.466 1.105 2.888
-M1         5.695 3.085 3.795 4.835 1.75 1.511
-M1         5.968 3.986 5.002 6.919 2.933 0.7717
-OTVET      4.987 1.575 1.861 2.179 0.604 21.92
-OTVET      5.243 1.904 2.189 2.542 0.638 7.565
-OTVET      5.482 2.4 2.814 3.348 0.948 2.858
-OTVET      5.695 3.143 3.73 4.587 1.444 1.498
-OTVET      5.967 4.027 4.904 6.473 2.446 0.7911
+M1         4.987 1.535 1.859 2.244 0.709 18.32
+M1         5.243 1.87 2.19 2.605 0.735 6.653
+M1         5.483 2.356 2.834 3.48 1.124 2.739
+M1         5.695 3.082 3.797 4.858 1.776 1.437
+M1         5.968 3.982 5.005 6.969 2.987 0.738
+OTVET      4.987 1.573 1.864 2.184 0.611 21.39
+OTVET      5.243 1.904 2.189 2.543 0.639 7.156
+OTVET      5.483 2.395 2.819 3.361 0.966 2.729
+OTVET      5.695 3.143 3.734 4.605 1.462 1.438
+OTVET      5.968 4.025 4.907 6.511 2.486 0.7728
 split      4.987 1.562 1.862 2.202 0.64 20.96
 split      5.243 1.904 2.189 2.542 0.638 7.56
 split      5.482 2.4 2.814 3.348 0.948 2.858
 split      5.695 3.143 3.731 4.588 1.445 1.499
 split      5.967 4.028 4.904 6.473 2.445 0.7956
-screen     4.986 1.561 1.855 2.197 0.636 21.88
-screen     5.242 1.892 2.189 2.566 0.674 8.191
-screen     5.482 2.407 2.812 3.325 0.918 2.97
-screen     5.694 3.15 3.726 4.531 1.381 1.523
-screen     5.967 4.033 4.892 6.369 2.336 0.8154
-cone       4.986 1.562 1.851 2.201 0.639 21.26
-cone       5.242 1.901 2.186 2.542 0.641 7.338
-cone       5.482 2.387 2.813 3.364 0.977 2.933
-cone       5.694 3.133 3.721 4.621 1.488 1.59
-cone       5.967 4.008 4.918 6.59 2.582 0.837
+screen     4.987 1.561 1.857 2.202 0.641 21.45
+screen     5.243 1.894 2.19 2.565 0.671 7.902
+screen     5.483 2.407 2.818 3.336 0.929 2.904
+screen     5.695 3.154 3.732 4.554 1.4 1.493
+screen     5.968 4.032 4.894 6.391 2.359 0.8028
+cone       4.987 1.563 1.852 2.199 0.636 20.8
+cone       5.243 1.901 2.187 2.544 0.643 7.126
+cone       5.483 2.389 2.817 3.372 0.983 2.858
+cone       5.695 3.137 3.728 4.634 1.497 1.56
+cone       5.967 4.007 4.922 6.61 2.603 0.8272
 rays_A+RR  4.99 1.556 1.859 2.219 0.663 18.1
 rays_A+RR  5.245 1.892 2.195 2.574 0.682 6.391
 rays_A+RR  5.487 2.38 2.836 3.443 1.063 2.714
@@ -46,22 +46,22 @@ rays_A+RR  5.97 4.002 4.954 6.781 2.779 0.7985
 #S rays       6.2284 6.847 0.4181 0
 #S rays       6.4765 7.459 0.2135 0
 #S rays       6.9250 8.735 0.01348 0
-#S M1         4.9872 1.725 19.18 0
-#S M1         5.2432 2.675 7.296 0
-#S M1         5.4831 3.836 2.888 0
-#S M1         5.6953 4.924 1.511 0
-#S M1         5.9675 5.823 0.7716 0
-#S M1         6.2285 6.421 0.4332 0
-#S M1         6.4766 6.866 0.2223 0
-#S M1         6.9252 8.059 0.0129 0
-#S OTVET      4.9870 1.864 21.92 0
-#S OTVET      5.2427 2.937 7.564 0
-#S OTVET      5.4825 4.316 2.858 0
-#S OTVET      5.6949 5.607 1.498 0
-#S OTVET      5.9672 6.674 0.7911 0
-#S OTVET      6.2281 7.256 0.4486 0
-#S OTVET      6.4763 7.825 0.2261 0
-#S OTVET      6.9249 8.835 0.01208 0
+#S M1         4.9869 1.765 18.32 0
+#S M1         5.2431 2.781 6.652 0
+#S M1         5.4831 3.914 2.739 0
+#S M1         5.6954 5.039 1.437 0
+#S M1         5.9676 5.929 0.738 0
+#S M1         6.2285 6.453 0.4208 0
+#S M1         6.4767 6.883 0.2159 0
+#S M1         6.9249 8.091 0.01265 0
+#S OTVET      4.9870 1.882 21.39 0
+#S OTVET      5.2432 2.999 7.157 0
+#S OTVET      5.4831 4.388 2.729 0
+#S OTVET      5.6953 5.708 1.437 0
+#S OTVET      5.9676 6.697 0.7729 0
+#S OTVET      6.2285 7.33 0.4368 0
+#S OTVET      6.4766 7.769 0.2246 0
+#S OTVET      6.9250 8.891 0.01138 0
 #S split      4.9869 1.824 20.96 0
 #S split      5.2427 2.934 7.559 0
 #S split      5.4824 4.319 2.858 0
@@ -70,22 +70,22 @@ rays_A+RR  5.97 4.002 4.954 6.781 2.779 0.7985
 #S split      6.2281 7.256 0.4487 0
 #S split      6.4763 7.826 0.2261 0
 #S split      6.9250 8.832 0.01208 0
-#S screen     4.9864 1.792 21.88 0
-#S screen     5.2422 2.886 8.191 0
-#S screen     5.4817 4.479 2.97 0
-#S screen     5.6943 5.923 1.523 0
-#S screen     5.9668 7.04 0.8153 0
-#S screen     6.2280 7.637 0.4689 0
-#S screen     6.4762 8.213 0.2437 0
-#S screen     6.9249 9.411 0.01497 0
-#S cone       4.9863 1.777 21.26 0
-#S cone       5.2421 2.837 7.337 0
-#S cone       5.4817 4.197 2.933 0
-#S cone       5.6942 5.442 1.59 0
-#S cone       5.9668 6.447 0.8371 0
-#S cone       6.2279 7.127 0.471 0
-#S cone       6.4762 7.667 0.2404 0
-#S cone       6.9249 8.999 0.01276 0
+#S screen     4.9872 1.811 21.45 0
+#S screen     5.2431 2.931 7.901 0
+#S screen     5.4830 4.509 2.904 0
+#S screen     5.6952 5.974 1.493 0
+#S screen     5.9675 7.045 0.8029 0
+#S screen     6.2284 7.673 0.4607 0
+#S screen     6.4765 8.216 0.2414 0
+#S screen     6.9249 9.325 0.01481 0
+#S cone       4.9870 1.799 20.8 0
+#S cone       5.2430 2.877 7.126 0
+#S cone       5.4828 4.248 2.858 0
+#S cone       5.6951 5.496 1.561 0
+#S cone       5.9674 6.453 0.8273 0
+#S cone       6.2283 7.129 0.4657 0
+#S cone       6.4765 7.729 0.2369 0
+#S cone       6.9249 9 0.01258 0
 #S rays_A+RR  4.9897 1.85 18.1 0
 #S rays_A+RR  5.2455 2.88 6.391 0
 #S rays_A+RR  5.4865 4.073 2.714 0

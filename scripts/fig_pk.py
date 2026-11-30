@@ -13,6 +13,12 @@
 Both figures stop at k = KMAX = 10 h/Mpc (user, 2026-11-28); --kmax 0 draws every
 k of the data files (to the Nyquist frequency, 40 h/Mpc, and beyond).
 
+The moment runs of the data files inject their sources over the first cell of
+travel (moment_inject = 2 of NewRadHydroCode; user, 2026-11-30). The runs INJ1
+(M1 and OTVET) are also drawn with the injection after the transport, as thin
+dashed curves in the run's colour, from the same panels of data/<name>_inj1.txt
+(the data files as they were before); --no-inj1 leaves them out.
+
 usage: python3 scripts/fig_pk.py   (writes figures/fig2_pk_xHII.{pdf,png} and
        figures/fig4_pk_gamma.{pdf,png})
        python3 scripts/fig_pk.py --only xhii --xhii-data data/pk_xHII_21cmfast_early.txt \
@@ -43,6 +49,9 @@ RUNS = [("rays", "Rays", "#000000", "-", 2.2),
         ("rays_A+RR", "Rays, case A + RR", "#008300", "-", 1.2),
         ("21cmFAST", "21cmFAST", "#6250d6", "-", 1.8)]
 INK2 = "#52514e"
+INJ1 = ("M1", "OTVET")  # runs also drawn with their sources injected after the transport
+INJ1_STYLE = dict(ls=(0, (2.2, 1.6)), lw=0.9)
+INJ1_LABEL = "M1, OTVET: injected\nafter the transport"
 KMAX = 10.0  # h/Mpc: the largest k drawn (0: all)
 
 
@@ -124,9 +133,10 @@ def plain_log_labels(ax):
         ax.yaxis.set_minor_formatter(NullFormatter())
 
 
-def panel_grid(blocks, titles, ylabel, out, ylim_ratio=(0.3, 3), pdfs=None, skip=(), kmax=KMAX):
+def panel_grid(blocks, titles, ylabel, out, ylim_ratio=(0.3, 3), pdfs=None, skip=(), kmax=KMAX, blocks1=None):
     """ylim_ratio: one (lo, hi) for every panel, or a list with one per panel.
     skip: run keys left out of the figure.
+    blocks1: the same panels with the injection after the transport (or None): its runs INJ1 are added.
     kmax: the bins above it are not drawn, so that the axes scale to what is shown (0: all).
     pdfs: optional read_pdf() panels, one per block, drawn in a fourth row."""
     plt.rcParams.update({"font.size": 9, "axes.labelsize": 10, "xtick.labelsize": 8.5,
@@ -155,6 +165,13 @@ def panel_grid(blocks, titles, ylabel, out, ylim_ratio=(0.3, 3), pdfs=None, skip
             a1.plot(k, ratio, color=c, ls=ls, lw=lw)
             a2.plot(k, r, color=c, ls=ls, lw=lw)
             handles[label] = h
+        if blocks1:
+            _, k1, d1 = blocks1[j]
+            assert np.array_equal(k1[sel], k), "the injection-1 panel has other k bins"
+            for key, label, c, ls, lw in RUNS:
+                if key in INJ1 and key in d1 and key not in skip:
+                    for ax, v in zip((a0, a1, a2), d1[key]):
+                        ax.plot(k, v[sel], color=c, zorder=1.5, **INJ1_STYLE)
         a0.set_title(title.replace(", ", "\n") if n > 3 else title, fontsize=9.5)
         a0.set_yscale("log")
         a1.set_yscale("log")
@@ -208,6 +225,10 @@ def panel_grid(blocks, titles, ylabel, out, ylim_ratio=(0.3, 3), pdfs=None, skip
                 a3.text(0.03, 0.95, f"Rays: {below['rays']:.0%}\n" + r"below $10^{-4}$", transform=a3.transAxes,
                         ha="left", va="top", fontsize=7.5, color=INK2)
     order = [lab for _, lab, *_ in RUNS if lab in handles]
+    if blocks1:
+        from matplotlib.lines import Line2D
+        handles[INJ1_LABEL] = Line2D([], [], color=INK2, **INJ1_STYLE)
+        order.append(INJ1_LABEL)
     fig.legend([handles[l] for l in order], order, loc="upper center", ncol=min(len(order), 4),
                frameon=False, fontsize=9, bbox_to_anchor=(0.5, 1.0), handlelength=2.8,
                columnspacing=1.2)
@@ -229,15 +250,25 @@ def main():
     ap.add_argument("--ratio-ylim", default="0.3,3", help="the P/P_rays axis of the x_HII figure")
     ap.add_argument("--only", choices=("all", "xhii", "gamma"), default="all")
     ap.add_argument("--kmax", type=float, default=KMAX, help="largest k drawn, h/Mpc (0: all)")
+    ap.add_argument("--no-inj1", action="store_true", help="without the injection-after-transport curves")
     a = ap.parse_args()
     if a.only in ("all", "xhii"):
         lo, hi = (float(v) for v in a.ratio_ylim.split(","))
-        fig_xhii(a.xhii_data, os.path.join(FIG, a.xhii_out), (lo, hi), a.kmax)
+        fig_xhii(a.xhii_data, os.path.join(FIG, a.xhii_out), (lo, hi), a.kmax, not a.no_inj1)
     if a.only in ("all", "gamma"):
-        fig_gamma(a.kmax)
+        fig_gamma(a.kmax, not a.no_inj1)
 
 
-def fig_xhii(path, out, ylim_ratio, kmax=KMAX):
+def inj1_blocks(path, heads, on=True):
+    """The panels `heads` of the injection-1 copy of a data file (None if off or absent)."""
+    p1 = path[:-4] + "_inj1.txt"
+    if not on or not os.path.exists(p1):
+        return None
+    b1 = read_blocks(p1)
+    return [b1[h] for h in heads]
+
+
+def fig_xhii(path, out, ylim_ratio, kmax=KMAX, inj1=True):
     bx = read_blocks(path)
     xv = read_xv(path)
     heads = {int(re.match(r"# step (\d+)", h).group(1)): h for h in bx}
@@ -246,10 +277,11 @@ def fig_xhii(path, out, ylim_ratio, kmax=KMAX):
               for s in steps]
     panel_grid([bx[heads[s]] for s in steps], titles,
                r"$\Delta^2_{x_{\rm HII}}(k)$", out, ylim_ratio=ylim_ratio,
-               skip=("split",), kmax=kmax)  # the split = OTVET to < 1 % in power before overlap
+               skip=("split",), kmax=kmax,  # the split = OTVET to < 1 % in power before overlap
+               blocks1=inj1_blocks(path, [heads[s] for s in steps], inj1))
 
 
-def fig_gamma(kmax=KMAX):
+def fig_gamma(kmax=KMAX, inj1=True):
     bs = read_blocks(os.path.join(DATA, "pk_suite.txt"))
     gam = [h for h in bs if h.startswith("# gamma")]
     titles = []
@@ -263,7 +295,7 @@ def fig_gamma(kmax=KMAX):
     # the PDF row was moved to fig_history.py (z = 4.99 only), 2026-11-18
     panel_grid([bs[h] for h in gam], titles, r"$\Delta^2_{\delta_\Gamma}(k)$",
                os.path.join(FIG, "fig4_pk_gamma"), ylim_ratio=[(0.3, 3)] * (len(gam) - 1) + [(0.02, 30)],
-               kmax=kmax)
+               kmax=kmax, blocks1=inj1_blocks(os.path.join(DATA, "pk_suite.txt"), gam, inj1))
 
 
 if __name__ == "__main__":
