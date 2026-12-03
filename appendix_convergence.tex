@@ -20,17 +20,17 @@ $0.95\,n_{\rm ray}^{-1/2}$ per cell. Open circles: the pool of 15 averaged over 
 \label{fig:app_conv}
 \end{figure}
 
-We test the transport as \citet{gnedin25} does, with a uniform mean free path
-$\lambda=1/\kappa$ in a periodic box of side $L$. The moment transport routines of the code are run to steady
+We test the radiation transport with a uniform mean free path
+$\lambda=1/\kappa$ in a periodic box of side $L$, similar to the tests \citet{gnedin25}. The moment transport routines of the code are run to steady
 state with a source of random luminosity in every cell (30\% rms), and each substep (one cell of light
 travel, $\Delta t=\Delta x/\chat$, taken in four transport updates) ends with $N$ and $\mathbf F$ multiplied
 by $e^{-\Delta x/\lambda}$ in place of the chemistry. We measure
-$T(k)\equiv[P_N(k)/P_L(k)]^{1/2}$, normalized to unity as $k\to0$; with uniform opacity this is also the transfer function from the
+$T(k)\equiv[P_N(k)/P_{\rm sources}(k)]^{1/2}$ where $P_N(k)$ is the power spectrum of the radiation density and $P_{\rm sources}$ the sources, normalized to unity as $k\to0$; with uniform opacity this is also the transfer function from the
 sources to $\Gamma_{\rm HI}$. Figure~\ref{fig:app_conv} compares it with the following
 analytic results.
 
-\emph{Exact.} Each source contributes $L_se^{-r/\lambda}/(4\pi r^2\chat)$ to $N$, whose Fourier
-transform gives
+\emph{Exact.} Each source contributes $L_{\rm UV} e^{-r/\lambda}/(4\pi r^2\chat)$ to $N$, where $r is the distance$. The Fourier
+transform of this normalized to unity as $k\righarrow 1$ gives
 \begin{equation}
 T_{\rm exact}(k)=\frac{1}{\lambda}\int_0^\infty\!dr\,e^{-r/\lambda}\,\frac{\sin kr}{kr}
 =\frac{\arctan(k\lambda)}{k\lambda}.\label{eq:app_exact}
@@ -53,7 +53,7 @@ T_{\rm OTVET}(k)=\frac{1+2\pi^2k\lambda^2/(3L_{\rm O})}{1+k^2\lambda^2/3}.\label
 \end{equation}
 The extra term in the numerator relative to M1 is $0.86\,(k\lambda)(\lambda/L)$: OTVET has too much structure once $\lambda$ approaches $L$.
 
-\emph{Numerical diffusion.} We first take time as continuous, which shows how the discretization acts.
+These transfer functions do not account for \emph{numerical diffusion} in the numerical solution to the closure schemes. To include this effect, we first take time as continuous, which shows how the discretization acts.
 The first-order Lax--Friedrichs flux through a cell face is
 $\tfrac12(f_i+f_{i+1})-\tfrac12\chat\,(u_{i+1}-u_i)$, which adds a diffusion term
 $\tfrac12\chat\Delta x\nabla^2$ to both moment equations. In the linear solution $\mathbf k$ becomes
@@ -65,18 +65,18 @@ T^{\rm num}_{\rm OTVET}=\frac{\kappa+2\pi^2|\mathbf s|^2/(3qkL_{\rm O})}{q+|\mat
 \end{equation}
 For $k\gtrsim(2/\lambda\Delta x)^{1/2}$, $T^{\rm num}_{\rm M1}$ flattens near $1.5\,\Delta x/\lambda$.
 
-\emph{Injection floor.} If each substep transports, then injects the sources into their own cells, then calls the
+Another effect that is not included in thse transfer function is that photons are injected onto the grid initially trace the source distribution before being transported.  This results in a timestep of photons tracing the source distribution and this contribution can be significant at finite $\Delta x$ and $\Delta t$.  If each substep transports, then injects the sources into their own cells, then calls the
 chemistry, a substep's emission is still in its source cell when the rate is evaluated. Let
 $A(\mathbf k)$ be the transfer of one substep of transport and $f=1-e^{-\Delta x/\lambda}$ the fraction
-absorbed per substep. The steady state is $T_1=f/[1-(1-f)A]$, and $T_0=A\,T_1$ if the sources are
+absorbed per substep. The steady state is $T_1=f/[1-(1-f)A]$ \todo{add a bit more justification}, and $T_0=A\,T_1$ if the sources are
 injected before the transport instead. Eliminating $A$,
 \begin{equation}
 T_1=T_0+f\,(1-T_0),\label{eq:app_floor}
 \end{equation}
 exactly for any linear transport: the photon density keeps an unsmoothed copy of the source field with
-amplitude $f\simeq\Delta x/\lambda$, which exceeds $T_{\rm exact}$ for $k\Delta x>\pi/2$.
+amplitude $f\simeq\Delta x/\lambda$, which exceeds $T_{\rm exact}$ for $k\Delta x>\pi/2$.\todo{when does it exceed M1?}
 
-\emph{The discretized equations.} The two results above motivate, but do not replace, the solution of the
+The above treatment of diffusion was in the time-continuous limit.  We find that it captures the essence of the effect but not the full effect.  To deduce the full effect, we need to start with the solution of the full
 scheme as it is run. In cell units, one of the $n=4$ transport updates of a substep maps the mode
 $\mathbf u=(\delta N,\ \mathbf s\cdot\delta\mathbf F)$ to $\mathsf m\,\mathbf u+\mathbf b$, with Courant
 number $C=1/n$ and
