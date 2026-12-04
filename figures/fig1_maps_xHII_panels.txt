@@ -2,14 +2,14 @@
 49 'M1': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_m1_fc/run/step_0049 z = 8.1411 xHII_V = 0.1997
 49 'OTVET': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_otvet_ga01_fc/run/step_0049 z = 8.1410 xHII_V = 0.1964
 49 'Cone': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_otvet_conenb_fc/run/step_0049 z = 8.1409 xHII_V = 0.1981
-49 '21cmFAST': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/es/es_rmax15_mass/run/step_0049 z = 8.1411 xHII_V = 0.1987
+49 '21cmFAST': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02src/es/es_src_p21/run/step_0049 z = 8.1411 xHII_V = 0.1991
 69 'Rays': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late/run/step_0069 z = 6.4765 xHII_V = 0.5426
 69 'M1': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_m1_fc/run/step_0069 z = 6.4767 xHII_V = 0.5471
 69 'OTVET': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_otvet_ga01_fc/run/step_0069 z = 6.4766 xHII_V = 0.5441
 69 'Cone': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_otvet_conenb_fc/run/step_0069 z = 6.4765 xHII_V = 0.5459
-69 '21cmFAST': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/es/es_rmax15_mass/run/step_0069 z = 6.4765 xHII_V = 0.5414
+69 '21cmFAST': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02src/es/es_src_p21/run/step_0069 z = 6.4765 xHII_V = 0.5426
 84 'Rays': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late/run/step_0084 z = 5.6953 xHII_V = 0.8026
 84 'M1': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_m1_fc/run/step_0084 z = 5.6954 xHII_V = 0.8155
 84 'OTVET': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_otvet_ga01_fc/run/step_0084 z = 5.6953 xHII_V = 0.8121
 84 'Cone': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/view/reion512late_otvet_conenb_fc/run/step_0084 z = 5.6951 xHII_V = 0.8141
-84 '21cmFAST': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02/es/es_rmax15_mass/run/step_0084 z = 5.6953 xHII_V = 0.8028
+84 '21cmFAST': /gscratch/astro/mcquinn/radhydro/runs/rt_closure_paper/xv02src/es/es_src_p21/run/step_0084 z = 5.6953 xHII_V = 0.8026
