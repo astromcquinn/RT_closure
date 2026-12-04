@@ -151,6 +151,36 @@ never crosses the exact solution, but leaves dense source cells neutral in full 
 deficit toward high $k$ in Fig.~\ref{fig:pkg} is therefore numerical, and a converged M1 would have
 less small-scale power than ours.
 
+\emph{Second-order transport and unresolved sources.} Numerical diffusion also hides a second artifact of
+M1. With the second-order scheme of item (v), M1 sends the light of a one-cell source mostly along the grid
+axes: for a single source in the uniform-opacity test ($\lambda=16\,\Delta x$), the photon density 16 cells
+away is 6 times the exact value on the axes and less than a tenth of it along the face diagonals, where the
+first-order scheme is round to 1\%. A cell holds one flux direction, so the few cells around a point source
+launch its light in few directions, and free-streaming M1 has no transverse pressure to spread it
+afterwards; the diffusion of the first-order scheme does. An independently written solver reproduces the
+beams, giving the injected photons an outward flux does not remove them, and they fade only when the source
+is spread over a Gaussian of rms width 2--3 cells. The same preference for the grid axes is known for
+first-order M1 with the less diffusive HLL flux \citep{rosdahl13}, and is why \citet{rosdahl15} prefer the
+global Lax--Friedrichs flux that we also use; of the second-order M1 schemes in use, that of
+\citet{skinner13} is tested with a Gaussian source of finite width, and that of \citet{kannan19} runs on an
+unstructured moving mesh. In a $256^3$, $20\mpch$ run with the cell size and sources of the suite (not
+shown), second-order M1 has about 1.5 times the $\Gamma_{\rm HI}$ power of first-order M1 at
+$k=2$--$10\hmpc$, before and after overlap, with the excess near the coordinate planes of
+$\mathbf k$-space. At $\xv\approx0.5$ and 0.8 this is 1.2--1.4 times the power of Rays, where first order
+has 0.8--0.9, and its cross-correlation coefficient with Rays is lower (0.7--0.9 at $k=2$--$8\hmpc$,
+against 0.9--1.0). This is opposite to item (v), where the sources fill every cell and the second-order
+scheme lowers M1's small-scale power: numerical diffusion raises the small-scale power of a smooth source
+field and suppresses the beams around unresolved sources.
+% 2026-12-04, NewRadHydroCode docs/rt_moments.md sections 10.5-10.8 (branch m1-o2-beams, PR 53). Single source: 64^3,
+% lambda = 16 cells, first-cell injection: axis 5.8, face diagonal 0.05 of the exact field at 16 cells; first order
+% rms/mean 0.01. Gaussian sigma = 2: rms 0.11 at 16 cells; sigma = 3: 0.02; minmod 0.33. 256^3 runs rtconv_N256_beam_{rays,m1,m1_o2}
+% (runs/m1o2/fig4v/o2/pk.txt): P_Gamma second/first order 1.40-1.59 at k = 2.2-10.4 at x_V = 0.52 and 0.79, 1.35-1.55
+% after overlap; over Rays 1.16-1.37 (second) and 0.83-0.90 (first) at x_V = 0.52, 0.79; r with Rays 0.74-0.93
+% against 0.86-0.99 at k = 2.2-8.3. The 512^3 second-order run (reion512late_m1_fc_o2) was still running.
+% Literature: rosdahl13 and rosdahl15 statements read verbatim; skinner13: second order (PLM + HLL) verbatim, the
+% Gaussian source from their eq. 107 (the flux of a Gaussian source of width sigma_*) in the expanding-shell test;
+% kannan19: second order on a moving mesh verbatim, its point-source isotropy not read.
+
 \emph{Other tests.} The moment solver also passes the following.
 (1) The transport conserves photons to rounding and keeps $|\mathbf F|\le N$; a pulse stays
 inside its light cone; an M1 plane beam moves one cell per substep without sideways spread.
