@@ -198,7 +198,7 @@ background spreads isotropically instead of streaming outward.
    second uniform field.  The volume-mean opacity $\langle\kappa\rangle$ is set by the
    last neutral gas, so $\Lambda$ is essentially zero until the last percent of the
  volume ionizes. Since only newly emitted photons enter the background, it holds 2\% of the
-   photons in flight at $z=5$, the lowest redshift we consider.  Note that CROC \citep{gnedin14} instead uses an observed fit to Lyman-limit absorption to determine, but for the absorption of a separate isotropic background rather than in the tensor.}
+   photons in flight at $z=5$, the lowest redshift we consider.  CROC \citep{gnedin14} also carries a separate isotropic background, but its absorption follows an observed fit to Lyman-limit absorption, while the local sources keep the optically thin tensor, as here.}
   
 %\item \textbf{Split} (new method) is a simple tweak of OTVET that improves its major diffency, that it does not capture the ionizing background when the mean free path becomes larger than the box.  In this new method, OTVET  tensor is applied only to the photons the optically thin approximation  accounts for, $N_{\rm OT}$, and the rest of the cell's photons are  isotropic, $\mathsf D=\mathsf I/3+\min(1,N_{\rm OT}/N)\,(\mathsf h-\mathsf I/3)$. Where those schemes set the isotropic share with a global opacity or an  observed mean free path and transport it as a second field, the split  takes it cell by cell from the solution's own photons, with no free parameter and at no extra cost.  This cures pathologies in OTVET
 \item \textbf{Screen} (new method) improves upon OTVET by attenuating the sources' light
