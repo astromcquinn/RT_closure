@@ -175,7 +175,7 @@ equations conserve photons and keep $f\le1$. With
 one flux direction per cell, however, it cannot represent light arriving
 from several directions: crossing beams merge into a single beam along
 their mean direction, and a source's light on top of a nearly isotropic
-background spreads isotropically instead of streaming outward. We suspect that flux-limited diffusion, which also carries a single flux direction per cell (along the gradient of the photon density), performs similarly.
+background spreads isotropically instead of streaming outward.
 
 \item \textbf{OTVET} takes $\mathsf D=\mathsf h=\mathsf S/{\rm tr}\,\mathsf S$,
   the optically thin Eddington tensor of the current sources
@@ -193,7 +193,7 @@ background spreads isotropically instead of streaming outward. We suspect that f
   once the mean free path exceeds the box and is too isotropic in the other limit \citep{wu21}. \citet{gnedin01} apply it only to a local part of the field
   and carry the rest as an isotropic background, whose share is set by a
   global opacity. Our OTVET run includes this background following
-  \citet{gnedin01}, but it has a negligible effect at the redshifts we consider.\footnote{In each RT substep, every cell moves up to $\Lambda\bar s$ of its photons, with $\bar s$ the mean emission per cell and
+  \citet{gnedin01}, but it has a negligible effect at the redshifts we consider.\footnote{Following \citet{gnedin01}, in each RT substep, every cell moves up to $\Lambda\bar s$ of its photons, with $\bar s$ the mean emission per cell and
  $\Lambda=\exp[-\langle\kappa\rangle \int_{\rm box}d^3r/(4\pi r^2)]=\exp(-0.61\,\langle\kappa\rangle L)$, with $L$ the box size, into a
    second uniform field.  The volume-mean opacity $\langle\kappa\rangle$ is set by the
    last neutral gas, so $\Lambda$ is essentially zero until the last percent of the
