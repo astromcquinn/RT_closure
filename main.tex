@@ -53,9 +53,7 @@ it casts no sharp shadows \citep{gnedin01,petkova09}, and its
 normalization depends on the simulation box size, so the statistics of the radiation depend on the box size \citep{wu21}. CROC (using OTVET) and Thesan (using M1) disagree
 on the power spectrum of the photoionization rate, although controlled
 tests suggest the choice of closure is not the dominant cause
-\citep{gnedin25}. These tests compare moment methods with each other or
-with analytic approximations, not with ray tracing in the same
-simulation.
+\citep{gnedin25}. These tests compare moment methods with each other, not with the much more accurate method of tracing rays as done or here, or with and analytic test case that we also revisit here.
 
 One route to improving the closure is to follow rays to estimate the
 Eddington tensor, as \citet{finlator09} did with long characteristics to
@@ -64,7 +62,7 @@ changed significantly. Another route is to additionally evolve the
 second moment of the intensity and close at the third moment, but the direct
 extensions of M1 and OTVET, and any local closure for the third moment
 that depends only on the energy density and flux, are unstable
-\citep{gnedinkatz26}. Both routes are expensive.
+\citep{gnedinkatz26}. Both of these routes are expensive.
 
 Here we test two-moment closures against adaptive ray tracing on full reionization simulations rather than the test problems that have often been considered \citep{iliev06,iliev09,wu21,gnedinkatz26}. One code
 holds every closure and the rays of \citet{trac07}, with all other
@@ -72,6 +70,8 @@ physics shared, so differences between runs come from the transfer alone.  Unlik
 We also introduce two new closures; the more sophisticated of them, which
 attenuates the light by the HI along each direction, follows the rays
 more closely than M1 or OTVET at every stage of reionization. 
+
+
 %======================================================================
 \section{Simulations and radiative transfer}\label{sec:methods}
 
@@ -436,7 +436,7 @@ The fluctuations of $\Gamma_{\rm HI}$ in the refined pair follow the pattern of 
 We have compared four two-moment closure methods with ray tracing in one code, with all other physics shared, in a $40\mpch$, $512^3$ reionization simulation whose sources are tuned to match the observed mean free path. Our main conclusions are as follows.
 \begin{itemize}
 \item \textbf{The closure is a minor uncertainty for the morphology of reionization.} Every closure reproduces the rays' $x_{\rm HII}$ power to within 20\% at $k\lesssim5\hmpc$ when $\xv\approx0.8$, the scales potentially probed by 21\,cm experiments \citep{Furlanetto2006,deboer17}, although M1 places the fronts less accurately on small scales. Early on ($\xv\approx0.2$) they match it to within 3\% at $k\le2\hmpc$. The closures tend to smooth out the ionization fronts, which removes $\approx15$\% of the power at $k\approx8\hmpc$ at $\xv\approx0.2$ and 20--30\% at $\xv\approx0.8$.
-\item \textbf{excursion set methods such as 21cmFAST are somewhat less accurate than any closure} when we use the same soruce models. Its large-scale power is up to 60\% high in some modes at $\xv=0.54$ and $\xv=0.8$. As our simulations are tuned to match mean free path observations, this is a more realistic estimate of the error of 21cmFAST on actual observations than in past comparisons.
+\item \textbf{Excursion set methods such as 21cmFAST are somewhat less accurate than any closure} when we use the same source models. Its large-scale power is up to 60\% high in some modes at $\xv=0.54$ and $\xv=0.8$. As our simulations are tuned to match mean free path observations, this is a more realistic estimate of the error of 21cmFAST on actual observations than in past comparisons.
 \item \textbf{The standard closures are the least accurate at predicting the ionizing background after reionization.} During reionization their errors are modest: OTVET's $\Gamma_{\rm HI}$ power is within 25\% of the rays' at $k\le2\hmpc$, and M1's is 10--40\% low. After overlap, OTVET has $\approx4\times$ the rays' power in our simulations, because its tensor counts only the sources within half a box once the mean free path exceeds it \citep{wu21}.  OTVET will overpredict or underpredict depending on whether the boxsize is respectively larger or smaller than the mean free path.  The radiation field in M1 has a very discrepant morphology after overlap, with 4--9 times too little power at $k=0.5$--$2\hmpc$, because one flux direction per cell cannot carry a source's light across a largely isotropic background.
 \item \textbf{Numerical diffusion and photon injection likely shape the reionization solutions from these closure schemes.}  In a uniform-opacity test (Appendix~\ref{app:convergence}), numerical diffusion has a dramatic effect on the numerical solutions for the M1 closure and is also important for OTVET.  We showed that a second-order transport scheme reduces this numerical artifact but does not eliminate it, and that our ray tracing is far less diffusive.  We also found that how the sources' photons are injected onto the grid can be important for the $\Gamma_{\rm HI}$ field.  %our comparison spreads each source's photons over their first cell of travel, as a ray would deposit them, for every closure.
 
