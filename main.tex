@@ -71,6 +71,7 @@ We also introduce two new closures; the more sophisticated of them, which
 attenuates the light by the HI along each direction, follows the rays
 more closely than M1 or OTVET at every stage of reionization. 
 
+This paper is organized as follows. Section~\ref{sec:methods} describes the simulations, the source model and its calibration, the ray tracing and moment methods we compare, including our two new closures, and our 21cmFAST calculations. Section~\ref{sec:morphology} compares the morphology of reionization between the methods, and Section~\ref{sec:gamma} the fluctuations in the photoionization rate and their effect on the mean free path and the distribution of Ly$\alpha$ forest effective optical depths. Section~\ref{sec:amr} examines how resolving the dense gas with adaptive mesh refinement changes the comparison, and Section~\ref{sec:conclusions} summarizes our conclusions. Appendix~\ref{app:convergence} tests the moment transport and the ray tracing against analytic solutions for a uniform mean free path, including the effects of numerical diffusion and of how the sources' photons are injected.
 
 %======================================================================
 \section{Simulations and radiative transfer}\label{sec:methods}
@@ -85,10 +86,10 @@ photoheating. With its original settings the port reproduces the Fortran
 code bit for bit on a set of validation problems. %The runs here enable a set of bookkeeping and physics corrections to the original, among them photon-conserving ray deposition and the consumption of a photon by every photoionization in dense gas. 
 The runs here replace the original code's moving-frame hydrodynamics scheme with an unsplit MUSCL--Hancock scheme with HLLC fluxes and a dual-energy formulation \citep{toro09}, which removes spurious heating of cold, supersonically moving gas. In our base runs, cooling is suppressed in gas denser than 200 times the mean to prevent runaway cooling, and supernova heating is off.
 
-The comparison uses one uniform suite of six runs that differ only in
+The bulk of our comparison uses one suite of six runs that differ only in
 the radiative transfer (and, for one ray run, the treatment of
 recombinations). The box is $40\mpch$ on a
-side, with a $512^3$ grid for both the hydrodynamics and the radiative transfer ($78\,h^{-1}$\,kpc comoving) and $1024^3$ dark
+side, with a $512^3$ grid for both the hydrodynamics and the radiative transfer ($78\,h^{-1}$\,kpc comoving cells) and $1024^3$ dark
 matter particles of $5.3\times10^6\,M_\odot$, whose forces are computed on
 a $2048^3$ mesh. The cosmology is $\Omega_m=0.27$,
 $\Omega_\Lambda=0.73$, $\Omega_b=0.045$, $h=0.70$, $\sigma_8=0.80$ and
@@ -99,16 +100,15 @@ of the no-wiggle linear power spectrum of \citet{eisenstein98}.  While $40\mpch$
 
 
 Sources are the friends-of-friends halos (linking length 0.2) found on the
-fly at every hydro step, down to 20-particle halos with a total mass of $1.3\times10^8\,M_\odot$ (each particle counted with its share of the baryons, $6.4\times10^6\,M_\odot$). Each halo's ionizing luminosity comes from abundance
-matching observed ultraviolet luminosity functions to a Sheth--Tormen mass function
+fly at every hydro step, down to 20-particle halos with a total mass of $M=1.3\times10^8\,M_\odot$. Each halo's ionizing luminosity comes from abundance
+matching observed ultraviolet luminosity functions to a Sheth-Tormen mass function
 refit to the friends-of-friends halos of this box
-\citep{sheth99,bouwens21,bouwens22,donnan24,atek26}. Below a turnover at halo masses of
-$M\approx3$--$5\times10^{11}\,M_\odot$, this gives approximately $L_{\rm UV}\propto M^{1.45}$ over $z=5-7$. The
-ionizing photon production efficiency is
+\citep{sheth99,bouwens21,bouwens22,donnan24,atek26}. %Below a turnover at halo masses of $M\approx3$--$5\times10^{11}\,M_\odot$, this gives approximately $L_{\rm UV}\propto M^{1.45}$ over $z=5-7$.
+The ionizing photon production efficiency is
 $\log\xi_{\rm ion}=25.38$ \citep{pahl25}, and the escape fraction is
-$f_{\rm esc}(z)=f_6\,[(1+z)/7]^{2.5}$ with $f_6=0.10$, a prescription tuned to match observations of the ionizing photon mean free path.  We find this tuning requires a late end to reionization, in line with other studies \citep{kulkarni19,keating20}.
+$f_{\rm esc}(z)=f_6\,[(1+z)/7]^{2.5}$ with $f_6=0.10$, similar to the values and evolution motivated to match observations in \citet{2026arXiv261138158D}.  The value of $f_6$ was selected so that our simulations approximately match observations of the ionizing photon mean free path.  We find this tuning requires a late end to reionization, in line with other studies \citep{kulkarni19,keating20}.
 
-\todo{cite D'Aloisio in prep}.% f_esc checked 2026-11-30: every run of the suite has f_esc = 0.1, f_esc_beta = 2.5, f_esc_z0 = 6 and xi_ion = 25.38
+% f_esc checked 2026-11-30: every run of the suite has f_esc = 0.1, f_esc_beta = 2.5, f_esc_z0 = 6 and xi_ion = 25.38
 % f6 = 0.10 and the continuous c-hat schedule: the late-end suite reion512late* of
 % 2026-11-11 (NewRadHydroCode main 6658086, legacy_physics = 0 with P11, no SN heating).
 
@@ -118,12 +118,12 @@ the recombination radiation transported (``Rays, case A + RR''). %As in the orig
 The reduced speed of light follows the volume-weighted ionized fraction
 $x$ of the previous hydro step. It is piecewise linear through
 $(x,\chat/c)=(0.125,0.1)$, $(0.375,0.2)$, $(0.625,0.3)$ and $(0.875,0.5)$,
-and constant outside them, a schedule designed from a series of tests so that the ionization history is converged to $\Delta z<0.1$.  Every $\Gamma_{\rm HI}$ statistic uses
+and constant outside them, a schedule designed from a series of tests so that the ionization history is converged to $\Delta z<0.1$.  Every HI photoionization rate ($\Gamma_{\rm HI}$) statistic uses
 $\Gamma_{\rm HI}$ averaged over the radiative transfer (RT) substeps of the hydro step, which
 removes most of the rays' sampling noise. Since the runs share their
-initial conditions and sources, and their histories agree to $\delta x_{\rm HI, M}\lesssim 0.02$ at fixed $z$ with the moment methods ahead of the rays (Fig.~\ref{fig:hist}, left panel), we compare them at fixed redshift. Figure~\ref{fig:hist} also shows the median $\Gamma_{\rm HI}$ in ionized cells (middle panel) as well as the mean free path of every run (right panel), both alongside measurements at $z=5$--6.
+initial conditions and sources, and their histories agree to $\delta x_{\rm HI, M}\lesssim 0.02$ at fixed $z$ with the moment methods slightly ahead of the rays (Fig.~\ref{fig:hist}, left panel), we compare them at fixed redshift. Figure~\ref{fig:hist} also shows the median $\Gamma_{\rm HI}$ in ionized cells (middle panel) as well as the mean free path of every run (right panel), both alongside measurements at $z=5$--6.
 
-While the mean free path matches observations, $\Gamma$ is low.  This mismatch is at least partly explained by not resolving Lyman-limit systems -- one can never match both the true $\Gamma_{\rm HI}$ and $\lambda_{\rm mfp}$ of our universe unless these structures are resolved.  Even simulations in $1\mpch$ boxes with $1\,h^{-1}$\,kpc cells, nearly a hundred times finer than our base grid, are converged in the recombination rate only at the factor of two level during the first ten megayears after the gas is ionized, and in the mean free path to $\approx30\%$ \citep{daloisio20}, and so the most realistic simulations of the morphology of reionization require subgrid prescriptions \citep{cain21,cain23,cain24}. While still not converged, to better resolve the Lyman-limit systems we have added adaptive mesh refinement to our cosmological radiative transfer code a cell is refined by a factor of two once its gas mass exceeds 8 times the mean gas mass of a base cell, and have run $512^3$ base-grid simulations with two levels of refinement for the gas and radiation (the PM grid already has this resolution), using both Rays and the M1 closure.  This allows us to comment on how better resolving absorbers affects our conclusions (Section~\ref{sec:amr}), and we find that it slightly alleviates the mismatch with the observed $\Gamma_{\rm HI}$: at $z=5$ the refined Rays run has a $\approx20\%$ lower $\Gamma_{\rm HI}$ than the unrefined one but a 40\% shorter mean free path, so its $\Gamma_{\rm HI}$ at a given mean free path is $\approx30\%$ higher. We ran these simulations with a 30\% higher $f_{\rm esc}$ (i.e., $f_6=0.13$) to give a similar ionization history, as there are more recombinations when Lyman-limit systems are better resolved. However, even these simulations do not resolve the photo-evaporating systems that play a large role in setting the mean free path after reionization, which likely requires $\sim10\times$ our spatial resolution \citep{emberson13,park16,daloisio20}.
+While the mean free path matches observations, $\Gamma_{\rm HI}$ is low.  This mismatch is at least partly explained by not resolving Lyman-limit systems -- one can never match both the true $\Gamma_{\rm HI}$ and $\lambda_{\rm mfp}$ of our universe unless these structures are resolved.  Even simulations in $1\mpch$ boxes with $1\,h^{-1}$\,kpc cells, nearly a hundred times finer than our base grid, are converged in the recombination rate only at the factor of two level during the first ten megayears after the gas is ionized, and in the mean free path to $\approx30\%$ \citep{daloisio20}, and so the most realistic simulations of the morphology of reionization require subgrid prescriptions for dense gas \citep{cain21,cain23,cain24}. While still not converged, to better resolve the Lyman-limit systems we have added adaptive mesh refinement to our cosmological radiative transfer code a cell is refined by a factor of two once its gas mass exceeds 8 times the mean gas mass of a base cell.  We then ran $512^3$ base-grid simulations with two levels of refinement for the gas and radiation (the PM grid already has the maximum resolution), using both Rays and the M1 closure.  This allows us to comment on how better resolving absorbers affects our conclusions (Section~\ref{sec:amr}), and we find that it slightly alleviates the mismatch with the observed $\Gamma_{\rm HI}$: at $z=5$ the refined Rays run has a $\approx20\%$ lower $\Gamma_{\rm HI}$ than the unrefined one but a 40\% shorter mean free path, so its $\Gamma_{\rm HI}$ at a given mean free path is $\approx30\%$ higher. We ran these simulations with a 30\% higher $f_{\rm esc}$ (i.e., $f_6=0.13$) to give a similar ionization history, as there are more recombinations in the adaptive simulations since Lyman-limit systems are better resolved. %However, even these simulations do not resolve the photo-evaporating systems that play a large role in setting the mean free path after reionization, which likely requires $\sim10\times$ our spatial resolution \citep{emberson13,park16,daloisio20}.
 
 \begin{figure}[h]
 \centering
@@ -133,13 +133,15 @@ While the mean free path matches observations, $\Gamma$ is low.  This mismatch i
 \end{figure}
 %Making it continuous in $x$ avoids the jumps in $\Gamma_{\rm HI}$ that a stepped schedule causes each time it switches. Radiation is redshifted by the distance it travels rather than by elapsed time, which is appropriate for $\chat<c$. The radiative transfer starts at $z=15$ and the runs end at $z=5$.
 
+\subsection{radiative transfer methods}
+\label{ss:methods}
 
 The radiative transfer methods we consider are as follows.
 
 \paragraph{Rays.} Our reference is the adaptive ray tracing of \citet{trac07}. Each source emits 192 rays \todo{confirm} along HEALPix
 directions \citep{gorski05} with a random rotation each RT step, which split as they travel so that every cell
 they reach is crossed by several rays \citep{abel02,trac07}, and deposit
-their photoionizations cell by cell, with rays merging to maintain a fixed memory budget of 15 rays per cell.\footnote{Once more than a quarter of the pool is in use, the rays are ranked each substep by the photons they carry, and a ray that is not among the brightest quarter of the pool's capacity is merged with the other such rays in its cell that travel within the same one of 48 directions(the HEALPix pixels of
+their photoionizations cell by cell, with rays merging to maintain a fixed memory budget of 15 rays per cell.\footnote{Once more than a quarter of the pool is in use, the rays are ranked each substep by the photons they carry, and a ray that is not among the brightest quarter of the pool's capacity is merged with the other such rays in its cell that travel within the same one of 48 directions (the HEALPix pixels of
 $N_{\rm side}=2$). The rays that carry most of the photons thus keep their full angular resolution,
 and only the faint ones are coarsened. Merging begins early in reionization, but it affects the $\Gamma_{\rm HI}$ power spectrum only after overlap, where our pool gives 20\% more power than a pool eight times larger at the box scale and agrees to within 10\% at $k \geq 0.5 \hmpc$ (Appendix~\ref{app:convergence}).}  We have rerun the fiducial Rays run with a pool of 64 rays per cell and find negligible difference.  %One comparison run uses case-B recombination, the other case A with the recombination radiation transported.
 
@@ -309,7 +311,7 @@ Also shown is a ray-tracing run that uses case-A recombination and transports th
 
 
 \subsection{Fluctuations in the photoionization rate}
-
+\label{sec:gamma}
 
 \begin{figure}[h]
 \centering
