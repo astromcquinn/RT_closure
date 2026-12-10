@@ -146,23 +146,23 @@ $N_{\rm side}=2$). The rays that carry most of the photons thus keep their full 
 and only the faint ones are coarsened. Merging begins early in reionization.}  We have rerun the fiducial Rays run with a pool of 64 rays per cell and find negligible difference: the $\Gamma_{\rm HI}$ power spectrum changes by at most 4\% at any epoch (Appendix~\ref{app:convergence}).  %One comparison run uses case-B recombination, the other case A with the recombination radiation transported.
 
 \paragraph{Moment methods.} For each frequency group, we evolve the photon
-density $N$ and the flux $\chat\,\mathbf F$,
+density $N$ and the flux $\chat\,\boldsymbol F$,
 \begin{align}
-\partial_t N + \chat\,\nabla\cdot\mathbf F &= S - \chat\kappa N,\\
-\partial_t \mathbf F + \chat\,\nabla\cdot(\mathsf D\,N) &= -\chat\kappa \mathbf F,
+\partial_t N + \chat\,\nabla\cdot\boldsymbol F &= S - \chat\kappa N,\\
+\partial_t \boldsymbol F + \chat\,\nabla\cdot(\mathsf D\,N) &= -\chat\kappa \boldsymbol F,
 \end{align}
 with a first-order Godunov scheme using global Lax–Friedrichs fluxes \citep{toro09} of
 wave speed $\chat$. The sources $S$, the absorption $\kappa$ and the
 redshifting are those of the ray runs. The methods differ only in their ansatz for the
-Eddington tensor $\mathsf D$, the second angular moment of the intensity normalized to unit trace. We inject source photons in a more realistic manner than other moment closure codes, essentially exactly attenuating the radiation in the source cell before solving the above equations (Appendix~\ref{app:convergence}), which we find does impact the $k\gtrsim 5 \hmpc$ wavenumber behavior of these methods in these reionization simulations. We refer to this as first-cell injection.  M1 and OTVET are the two closures
+Eddington tensor $\mathsf D$, the second angular moment of the intensity normalized to unit trace. We inject source photons in a more realistic manner than other moment closure codes, depositing each substep's emission over its first cell of travel after the transport, as a ray would (Appendix~\ref{app:convergence}), which we find does impact the $k\gtrsim 5 \hmpc$ wavenumber behavior of these methods in these reionization simulations. We refer to this as first-cell injection.  M1 and OTVET are the two closures
 in common use in reionization simulations; we also consider two new ones, which we call `Screen' and `Cone'. All methods are briefly described here:
 \begin{itemize}
 \item \textbf{M1}
 assumes that the light in each cell is symmetric about the direction of
 its flux, so the Eddington tensor depends on a single number that is set by
-the local reduced flux $f=|\mathbf{F}|/N$ \citep{levermore84,dubroca99}.\footnote{If the light is symmetric about
-the flux direction $\hat{\mathbf{n}}=\mathbf F/|\mathbf F|$, then
-$\mathsf{D}=\frac{1-\chi}{2}\mathsf{I}+\frac{3\chi-1}{2}\hat{\mathbf{n}}\hat{\mathbf{n}}\T$,
+the local reduced flux $f=|\boldsymbol{F}|/N$ \citep{levermore84,dubroca99}.\footnote{If the light is symmetric about
+the flux direction $\hat{\boldsymbol{n}}=\boldsymbol F/|\boldsymbol F|$, then
+$\mathsf{D}=\frac{1-\chi}{2}\mathsf{I}+\frac{3\chi-1}{2}\hat{\boldsymbol{n}}\hat{\boldsymbol{n}}\T$,
 and $\chi(f)=(3+4f^2)/(5+2\sqrt{4-3f^2})$ follows from taking the light
 to be isotropic in some moving frame \citep{levermore84}, or equivalently
 from maximizing the photon entropy \citep{dubroca99}; it runs from
@@ -170,7 +170,7 @@ $1/3$ (isotropic) to $1$ (a beam).}
 The closure is exact in the two limits where the energy density and flux fix
 the angular distribution: isotropic light ($f=0$, $\mathsf{D}=\mathsf{I}/3$),
 which includes diffusion through optically thick gas, and a single beam
-($f=1$, $\mathsf{D}=\hat{\mathbf{n}}\hat{\mathbf{n}}\T$). It needs only each
+($f=1$, $\mathsf{D}=\hat{\boldsymbol{n}}\hat{\boldsymbol{n}}\T$). It needs only each
 cell's own moments, which makes it cheap and local, and the resulting
 equations conserve photons and keep $f\le1$. With
 one flux direction per cell, however, it cannot represent light arriving
@@ -182,8 +182,8 @@ background spreads isotropically instead of streaming outward. We suspect that f
   the optically thin Eddington tensor of the current sources
   \citep{gnedin01}, applied here to the whole radiation field,
   \begin{equation}
-  \mathsf S(\mathbf x)=\sum_s L_s\,\frac{\mathbf d_s\mathbf d_s\T}{|\mathbf d_s|^4},
-  \qquad \mathbf d_s=\mathbf x-\mathbf x_s,
+  \mathsf S(\boldsymbol x)=\sum_s L_s\,\frac{\boldsymbol d_s\boldsymbol d_s\T}{|\boldsymbol d_s|^4},
+  \qquad \boldsymbol d_s=\boldsymbol x-\boldsymbol x_s,
   \label{eqn:otvet}
   \end{equation}
   with each source $s$ of luminosity $L_s$ at its nearest periodic image,
@@ -252,7 +252,7 @@ parallelized when these runs were made; with the sources injected into their own
 We also compare the radiative transfer models with 21cmFAST \citep{mesinger11,murray20}, which does no radiative
 transfer. Instead, it smooths the ionizing photons that the sources have produced and the density on spheres of
 decreasing radius around each cell, and marks the cell ionized if, on any sphere, the photons
-outnumber the hydrogen atoms in it. This methodology is motivated by excursion set models for reionization \citep{furlanetto04}. We give 21cmFAST (version 4.3.1) the sources of Rays: in each cell, the ionizing photons that the sources of Rays have emitted there up to that time, which 21cmFAST's halo-based source models take as their input.  (We note that 21cmFAST in this limit is equivalent to semi-numerical models such as  \citet{zahn07} with tophat smoothing. \todo{or does it account for overdensity as I'm not sure they always do?}) We use the simulation's own
+outnumber the hydrogen atoms in it. This methodology is motivated by excursion set models for reionization \citep{furlanetto04}. We give 21cmFAST (version 4.3.1) the sources of Rays: in each cell, the ionizing photons that the sources of Rays have emitted there up to that time, which 21cmFAST's halo-based source models take as their input.  (We note that 21cmFAST in this limit is equivalent to semi-numerical models such as that of \citet{zahn07} with top-hat smoothing, which likewise ionize a cell when the photons in some sphere around it outnumber the hydrogen atoms in that sphere, and so account for its overdensity.) We use the simulation's own
 hydrogen density, no recombinations and 21cmFAST's default maximum
 radius $R_{\rm max}=15$\,Mpc (comoving), which stands in for the mean free path set
 by Lyman-limit systems and is within a factor of two of the mean free path late in reionization in our runs (17 comoving Mpc at $z\approx5.5$, when the volume is 88\% ionized). The maximum radius matters only at the very end of reionization (at $\xv\approx0.97$ in tests with 21cmFAST's own source model, beyond the epochs we compare), where a box-sized $R_{\rm max}$ agrees with Rays less well than our choice.  At each redshift we scale the photons by one factor so that 21cmFAST matches the volume-weighted ionized fraction of Rays. %We also ran 21cmFAST with its own source model, which gives each sphere the photons of the halos expected inside it given its mean density, with the photons ofa halo of mass $M$ scaling as $M^{1+\alpha_\star}$ and $\alpha_\star\approx0.45$ from our abundance matching ($L_{\rm UV}\propto M^{1.45}$), normalized in the same way. It is much less accurate (\S~\ref{sec:morphology}), whether its sources scale as $M$ or as our $M^{1.45}$.  % R_max was tested with this source model only 
