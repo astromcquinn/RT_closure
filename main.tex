@@ -198,7 +198,7 @@ background spreads isotropically instead of streaming outward.
    second uniform field.  The volume-mean opacity $\langle\kappa\rangle$ is set by the
    last neutral gas, so $\Lambda$ is essentially zero until the last percent of the
  volume ionizes. Since only newly emitted photons enter the background, it holds 2\% of the
-   photons in flight at $z=5$, the lowest redshift we consider.}
+   photons in flight at $z=5$, the lowest redshift we consider.  Note that CROC \citep{gnedin14} instead uses an observed fit to Lyman-limit absorption to determine, but for the absorption of a separate isotropic background rather than in the tensor.}
   
 %\item \textbf{Split} (new method) is a simple tweak of OTVET that improves its major diffency, that it does not capture the ionizing background when the mean free path becomes larger than the box.  In this new method, OTVET  tensor is applied only to the photons the optically thin approximation  accounts for, $N_{\rm OT}$, and the rest of the cell's photons are  isotropic, $\mathsf D=\mathsf I/3+\min(1,N_{\rm OT}/N)\,(\mathsf h-\mathsf I/3)$. Where those schemes set the isotropic share with a global opacity or an  observed mean free path and transport it as a second field, the split  takes it cell by cell from the solution's own photons, with no free parameter and at no extra cost.  This cures pathologies in OTVET
 \item \textbf{Screen} (new method) improves upon OTVET by attenuating the sources' light
@@ -207,8 +207,7 @@ background spreads isotropically instead of streaming outward.
   correct average anisotropy, but with one $\lambda$ for every
   direction. Here $\lambda$ is the photons' mean path, calculated from the photon budget at the start of each
 hydro step, $\lambda=\sum N/(\dot N_{\rm inj}\,\Delta t_{\rm RT})$, the
-summed photons in the box $N$ divided by the rate sources inject photons per RT timestep.\footnote{%Since a substep is one cell of light travel, this is $\chat$ times the mean photon lifetime, so that the screened light, $\int e^{-r/\lambda}/(4\pi r^2)\,d^3r=\lambda$ per unit emission, totals the photons in the box. 
-CROC \citep{gnedin14} instead takes its mean free path from observations, for the absorption of a separate isotropic background rather than in the tensor.}
+summed photons in the box $N$ divided by the rate sources inject photons per RT timestep.\footnote{%Since a substep is one cell of light travel, this is $\chat$ times the mean photon lifetime, so that the screened light, $\int e^{-r/\lambda}/(4\pi r^2)\,d^3r=\lambda$ per unit emission, totals the photons in the box. CROC \citep{gnedin14} instead takes its mean free path from observations, for the absorption of a separate isotropic background rather than in the tensor.}
 \item \textbf{Cone} (new method) is our most sophisticated closure method. It
   attenuates the sources' light by the HI along each direction, so that
   neutral gas casts shadows. From receivers spaced every 4 cells, 192
