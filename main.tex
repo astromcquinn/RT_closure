@@ -152,8 +152,8 @@ density $N$ and the flux $\chat\,\boldsymbol F$,
 \partial_t \boldsymbol F + \chat\,\nabla\cdot(\mathsf D\,N) &= -\chat\kappa \boldsymbol F,
 \end{align}
 with a first-order Godunov scheme using global Lax–Friedrichs fluxes \citep{toro09} of
-wave speed $\chat$. The sources $S$, the absorption $\kappa$ and the
-redshifting are those of the ray runs. The methods differ only in their ansatz for the
+wave speed $\chat$. %The sources $S$, the absorption $\kappa$ and the redshifting are those of the ray runs. 
+The closure methods we consider differ only in their ansatz for the
 Eddington tensor $\mathsf D$, the second angular moment of the intensity normalized to unit trace. We inject source photons in a more realistic manner than other moment closure codes, depositing each substep's emission over its first cell of travel after the transport, as a ray would (Appendix~\ref{app:convergence}), which we find does impact the $k\gtrsim 5 \hmpc$ wavenumber behavior of these methods in these reionization simulations. We refer to this as first-cell injection.  M1 and OTVET are the two closures
 in common use in reionization simulations; we also consider two new ones, which we call `Screen' and `Cone'. All methods are briefly described here:
 \begin{itemize}
@@ -166,12 +166,11 @@ $\mathsf{D}=\frac{1-\chi}{2}\mathsf{I}+\frac{3\chi-1}{2}\hat{\boldsymbol{n}}\hat
 and $\chi(f)=(3+4f^2)/(5+2\sqrt{4-3f^2})$ follows from taking the light
 to be isotropic in some moving frame \citep{levermore84}, or equivalently
 from maximizing the photon entropy \citep{dubroca99}; it runs from
-$1/3$ (isotropic) to $1$ (a beam).}
+$1/3$ (isotropic) to $1$ (a beam).} \todo{incorporate footnote into text to give full accounting for what M1 is}
 The closure is exact in the two limits where the energy density and flux fix
-the angular distribution: isotropic light ($f=0$, $\mathsf{D}=\mathsf{I}/3$),
-which includes diffusion through optically thick gas, and a single beam
+the angular distribution: isotropic light ($f=0$, $\mathsf{D}=\mathsf{I}/3$) and a single beam
 ($f=1$, $\mathsf{D}=\hat{\boldsymbol{n}}\hat{\boldsymbol{n}}\T$). It needs only each
-cell's own moments, which makes it cheap and local, and the resulting
+cell's own $f$, which makes it cheap and local, and the resulting
 equations conserve photons and keep $f\le1$. With
 one flux direction per cell, however, it cannot represent light arriving
 from several directions: crossing beams merge into a single beam along
