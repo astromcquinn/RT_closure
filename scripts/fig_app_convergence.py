@@ -192,7 +192,7 @@ if variants:
 ax[1, 1 if variants else 0].legend(handles=h, fontsize=7.4, loc="lower left", frameon=False,
                                    handlelength=3.0 if variants else 1.8, labelspacing=0.35)
 h = [Line2D([], [], ls="none", marker="o", ms=4.5, color=RCOL[f],
-            label=r"Rays, $%d^3$, pool %d%s" % (NREF, f, {15: " (suite)", 64: " (original)"}.get(f, ""))) for f in POOLS]
+            label=r"Rays, $%d^3$, pool %d%s" % (NREF, f, {15: " (suite)"}.get(f, ""))) for f in POOLS]
 ax[0, 2].legend(handles=h, fontsize=7.4, loc="lower left", frameon=False, handlelength=1.8, labelspacing=0.35)
 h = [Line2D([], [], color=RCOL[15], lw=1.1, label="arctan with shot noise\nof Rays"),
      Line2D([], [], ls="none", marker="o", ms=4.6, mfc="none", mec=RCOL[15], label="pool 15, mean of 16 substeps")]
