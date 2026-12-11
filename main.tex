@@ -281,23 +281,23 @@ and the cross-correlation coefficient with the rays (bottom) at $\xv=0.20$,
 
 
 Figure~\ref{fig:maps} shows the ionized fraction in a $0.625\mpch$-thick slab through the
-box at three stages of reionization. All the RT methods agree reasonably well on the morphology, with the agreement the best at the earliest time shown ($\xv=0.20$). Even 21cmFAST, which does no radiative transfer captures most of the structure, as has been shown previously but in simulations that were further from matching observations of the post-reionzation IGM as well as capturing t \citep{zahn07,zahn11,mesinger11}. Given the sources of Rays, its bubbles sit where those of Rays do, but they are rounder and their edges smoother.  Unlike in those studies, our comparison is to simulations whose mean free paths are tuned to match observations, and it is therefore a more realistic test of 21cmFAST.   More quantitatively, the fraction of cells whose $x_{\rm HII}$ differs from that of Rays by more than 0.5 is 1\% for Cone, OTVET and Screen, 2\% for M1 and 6\% for 21cmFAST at $\xv=0.20$, and 2\% for Cone, 3\% for OTVET and Screen, 7\% for M1 and about 10\% for 21cmFAST at $\xv=0.54$ and 0.80 (15--20\% at all three epochs with 21cmFAST's own source model). % 1.9--2.0\% of the cells differ from the rays by more than 0.5 in $x_{\rm HII}$ for the cone at $z=6.48$ and 5.70, 2.6--2.9\% for OTVET and the screen, and 7.1--7.4\% for M1.
+box at three stages of reionization. All the RT methods agree reasonably well on the morphology, with the agreement the best at the earliest time shown ($\xv=0.20$). Even 21cmFAST, which does no radiative transfer captures most of the structure, as has been shown previously but in simulations that were further from matching observations of the post-reionzation IGM as well as capturing t \citep{zahn07,zahn11,mesinger11}. %Given the sources of Rays, its bubbles sit where those of Rays do, but they are rounder and their edges smoother.  Unlike in those studies, our comparison is to simulations whose mean free paths are tuned to match observations, and it is therefore a more realistic test of 21cmFAST.   
+More quantitatively, the fraction of cells whose $x_{\rm HII}$ differs from that of Rays by more than 0.5 is 1\% for Cone, OTVET and Screen, 2\% for M1 and 6\% for 21cmFAST at $\xv=0.20$, and 2\% for Cone, 3\% for OTVET and Screen, 7\% for M1 and about 10\% for 21cmFAST at $\xv=0.54$ and 0.80 (15--20\% at all three epochs with 21cmFAST's own source model). % 1.9--2.0\% of the cells differ from the rays by more than 0.5 in $x_{\rm HII}$ for the cone at $z=6.48$ and 5.70, 2.6--2.9\% for OTVET and the screen, and 7.1--7.4\% for M1.
 
-Of the closures, M1 departs most from the ray-tracing simulation (Rays), our proxy for the truth, although it is still much closer to Rays than 21cmFAST is. M1's local closure merges the
+Of the closures, M1 departs most from Rays, although it is still closer to Rays than 21cmFAST is. M1's local closure merges the
 light of several sources into one flux per cell, so its
 fronts are rounder than those of Rays and can be either ahead of or behind them. OTVET's fronts follow the positions of the fronts in Rays better, likely because its tensor points at the sources. Nevertheless, they are also
 somewhat rounder, likely because OTVET illuminates
 every front from all sides at the optically thin rate. Cone, our most complete closure, which attenuates the light by
-the HI along each direction, gives a morphology very similar to that of Rays at every stage.
+the HI along each direction, gives a morphology that is a bit more similar Rays than OTVET.
 
 %21cmFAST, applied to the same density field with sources matched to thesuite's, differs far more from the rays than any RT method does.  21cmFast does essentially no radiative transfer, assigning ionization based on smoothing the distribution of emission and asking if there are enough photons on any sphere around a pixel to ionize that sphere, and marking it as ionized if the answer is `yes'. It ionizes the largest overdense region completely and early, while many of the isolated bubbles the rays grow around individual sources are absent.
 
 Figure~\ref{fig:pkx} quantifies these differences with the power spectrum
 of $x_{\rm HII}$, its ratio to that of Rays and the cross-correlation
 coefficient with Rays, $r(k) \equiv P_{\rm Rays-X}/\sqrt{P_{\rm Rays}P_{\rm X}}$, where $P_{\rm Rays-X}$ is the cross power between Rays and method $X$. Although our $40\mpch$ box is too small for these statistics to be converged, the relative comparison of the methods is likely to be similar in a larger box. On large scales ($k\lesssim0.5\hmpc$), every RT method has the
-power of Rays to within $\approx 20$\% until $\xv\approx0.8$, and the methods other than M1 are closer (within 16\%, and 5\% for Cone).  The closures differ mainly at higher wavenumbers, which is clearest in the cross-correlation coefficient (bottom panels): at $k\approx2\hmpc$ and $\xv=0.80$, $r=0.96$ for Cone, 0.91 for OTVET, 0.90 for Screen and 0.55 for M1. Early in reionization ($\xv=0.20$), when most bubbles surround one or a few sources, every closure is within 3\% of the power of Rays at $k\le2\hmpc$ with $r>0.9$ ($>0.98$ for all but M1); the closures lose power only at $k\gtrsim4\hmpc$, by $\approx15$\% at $k\approx8\hmpc$, as they smooth the fronts. By $\xv=0.80$ this deficit grows to 20--30\%.
-
-In contrast, 21cmFAST, even with the sources of Rays, has up to 60\% more power than Rays on the largest scales in the box by $\xv=0.80$, and its cross-correlation falls much faster than that of any closure: at $k\approx1\hmpc$, $r=0.96$, 0.8 and 0.4 at $\xv=0.20$, 0.54 and 0.80, against $r\geq0.98$ for Cone. With its own source model 21cmFAST does much worse (not shown), with up to 3$\times$ the power of Rays on large scales and $r<0.5$ at $k\gtrsim1.5\hmpc$ already at $\xv=0.20$.    These disagreements are larger than found in previous studies \citep{zahn07,zahn11,mesinger11}, likely because of the short mean free path in our simulations, although the small size of our box may amplify the differences.
+power of Rays to within $\approx 20$\% until $\xv\approx0.8$, and the methods other than M1 are closer (within 5\% for Cone).  The closures differ mainly at higher wavenumbers, which is clearest in the cross-correlation coefficient (bottom panels): at $k\approx2\hmpc$ and $\xv=0.80$, $r=0.96$ for Cone, 0.91 for OTVET, 0.90 for Screen and 0.55 for M1. %Early in reionization ($\xv=0.20$), when most bubbles surround one or a few sources, every closure is within 3\% of the power of Rays at $k\le2\hmpc$ with $r>0.9$ ($>0.98$ for all but M1); the closures lose power only at $k\gtrsim4\hmpc$, by $\approx15$\% at $k\approx8\hmpc$ due to their smoother fronts. By $\xv=0.80$ this deficit grows to 20--30\%.
+In contrast, 21cmFAST, even with the sources of Rays, has up to 60\% more power than Rays on the largest scales in the box by $\xv=0.80$, and its cross-correlation coefficient falls faster than that of any closure. %With its own source model 21cmFAST does much worse (not shown), with up to 3$\times$ the power of Rays on large scales and $r<0.5$ at $k\gtrsim1.5\hmpc$ already at $\xv=0.20$.   These disagreements are larger than found in previous studies \citep{zahn07,zahn11,mesinger11}, likely because of the short mean free path in our simulations, although the small size of our box may amplify the differences.
 
 Also shown is a ray-tracing run that uses case-A recombination and transports the recombination radiation. It is much closer to the fiducial Rays run (case B, on the spot) than any closure is, within 5\% of its power and with $r>0.99$ at $k\le2\hmpc$, so the treatment of recombination radiation matters less than the closure. 
 
@@ -338,21 +338,19 @@ over-weights the nearest sources where the local mean free path is longer. After
 
 Figure~\ref{fig:pkg} quantifies this with the power spectrum of
 $\delta_\Gamma=\Gamma_{\rm HI}/\langle\Gamma_{\rm HI}\rangle-1$ (top), its ratio to that of Rays (second row) and its cross-correlation coefficient with Rays (third row). During reionization ($\xv=0.54$ and
-0.80), OTVET has the power closest to that of Rays (within 25\% at
-$k\le2\hmpc$, with $r\ge0.95$), and Cone the highest
-correlation ($r\ge0.97$), with 1.2--1.5 times the power of Rays at $k=0.5$--$2\hmpc$.
+0.80), OTVET and Cone has the power closest to that of Rays (within 50\% at
+$k\le2\hmpc$, with $r\ge0.95$).
 Screen has 2--3 times the power of Rays at $k\approx2\hmpc$, the
 mottling of Figure~\ref{fig:mapsg}. M1 is 10--40\% low at $k\le2\hmpc$, and its
-correlation coefficient with Rays falls to 0.6--0.7 at $k\approx0.5$--$1.5\hmpc$ (0.55 at $\xv=0.80$). Near the end of reionization ($\xv=0.96$), at $k=0.5$--$2\hmpc$, OTVET
-and Screen have 1.4--2 times the power of Rays
-and M1 0.4--0.6 times, while Cone has $\approx1.3$ times and keeps
-$r\ge0.95$.
+correlation coefficient with Rays has a strange dip to 0.6--0.7 at $k\approx0.5$--$1.5\hmpc$ (0.55 at $\xv=0.80$). Near the end of reionization ($\xv=0.96$), at $k=0.5$--$2\hmpc$, OTVET
+and Screen have up to $2$ times the power of Rays
+and M1 $\approx 0.5$ times, while Cone has $\approx1.3$ times.
 
-After overlap the methods separate sharply. At $z=4.99$ OTVET has
+After overlap the methods separate sharply. At $z=4.99$, OTVET has
 $\approx 4\times$ the power of Rays over most of the wavenumbers shown, yet $r(k) \gtrsim 0.8$. This
 is the normalization error of \citet{wu21}: the fluctuations are overestimated once the mean free path exceeds the box (and underestimated in the converse limit).  M1 errs the other way, with 4--9
-times too little power at $k=0.5$--$2\hmpc$ (a ratio to Rays of 0.11--0.28) and $r$ well below unity on the largest scales in the box. With one flux direction per cell, M1 cannot represent a source's light on top of a
-nearly isotropic background. The differences of M1 and OTVET from Rays shrink toward higher $k$, whereas in the linear solutions of \citet{wu21} they do not: M1 falls ever further below exact radiative transfer, and OTVET stays offset from it by a constant factor (Appendix~\ref{app:convergence}). We attribute this to numerical diffusion in the moment solvers. Appendix~\ref{app:convergence} studies a problem with a uniform mean free path and shows that the numerical diffusion is large, even for a second-order transport scheme and not just for the first-order transport used here and in many reionization simulations, and that Rays is much less diffusive.
+times too little power at $k=0.5$--$2\hmpc$ (a ratio to Rays of 0.1--0.3) and $r$ well below unity on the largest scales in the box. With one flux direction per cell, M1 cannot represent a source's light on top of a
+nearly isotropic background. The differences of M1 and OTVET from Rays shrink toward higher $k$, whereas in the linear solutions of \citet{wu21} they do not: M1 falls ever further below exact radiative transfer, and OTVET stays offset from it by a constant factor (Appendix~\ref{app:convergence}). We attribute this to numerical diffusion in the moment solvers. Appendix~\ref{app:convergence} studies a problem with a uniform mean free path and shows that the numerical diffusion is large for these moment methods and Rays is much less diffusive.\footnote{We also implemented a second-order transport scheme, which reduces this diffusion.  This lowers the power at high wavenumbers in the test in  Appendix~\ref{app:convergence}, but we find it actually raies the power when we run it for the M1 algorithm in a reionization simulation. \todo{be quantitative about how much power}.  This is actually because M1 relies on the diffusive nature or the sources being resolved. Otherwise transport that starts along the grid axii stays beamed in M1, adding anisotropy to the radiation.  We find that the numerical diffusion of the first order schemes eliminate much of this anisotropy. }
 
 
 
