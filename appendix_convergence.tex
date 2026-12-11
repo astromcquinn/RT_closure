@@ -29,7 +29,7 @@ $T(k)\equiv[P_N(k)/P_{\rm sources}(k)]^{1/2}$ where $P_N(k)$ is the power spectr
 sources to $\Gamma_{\rm HI}$. Figure~\ref{fig:app_conv} compares it with the following
 analytic results.
 
-\emph{Exact.} Each source contributes $L_{\rm UV} e^{-r/\lambda}/(4\pi r^2\chat)$ to $N$, where $r$ is the distance. Its Fourier
+\emph{Exact.} Each source contributes $L_s e^{-r/\lambda}/(4\pi r^2\chat)$ to $N$, where $r$ is the distance. Its Fourier
 transform, normalized to unity as $k\rightarrow 0$, gives
 \begin{equation}
 T_{\rm exact}(k)=\frac{1}{\lambda}\int_0^\infty\!dr\,e^{-r/\lambda}\,\frac{\sin kr}{kr}
@@ -53,7 +53,7 @@ T_{\rm OTVET}(k)=\frac{1+2\pi^2k\lambda^2/(3L_{\rm O})}{1+k^2\lambda^2/3}.\label
 \end{equation}
 The extra term in the numerator relative to M1 is $0.86\,(k\lambda)(\lambda/L)$: OTVET has too much structure once $\lambda$ approaches $L$.
 
-These transfer functions do not account for \emph{numerical diffusion} in the numerical solution to the closure schemes. To include this effect, we first take time as continuous, which shows how the discretization acts.
+These transfer functions do not include the \emph{numerical diffusion} of the discretized closure equations. To include this effect, we first take time as continuous, which shows how the discretization acts.
 The first-order Lax--Friedrichs flux through a cell face is
 $\tfrac12(f_i+f_{i+1})-\tfrac12\chat\,(u_{i+1}-u_i)$, which adds a diffusion term
 $\tfrac12\chat\Delta x\nabla^2$ to both moment equations. In the linear solution $\boldsymbol k$ becomes
@@ -65,7 +65,7 @@ T^{\rm num}_{\rm OTVET}=\frac{\kappa+2\pi^2|\boldsymbol s|^2/(3qkL_{\rm O})}{q+|
 \end{equation}
 For $k\gtrsim(2/\lambda\Delta x)^{1/2}$, $T^{\rm num}_{\rm M1}$ flattens near $1.5\,\Delta x/\lambda$.
 
-Another effect that is not included in these transfer functions is that photons injected onto the grid initially trace the source distribution before being transported.  This results in a timestep of photons tracing the source distribution and this contribution can be significant at finite $\Delta x$ and $\Delta t$.  If each substep transports, then injects the sources into their own cells, then calls the
+Another effect that is not included in these transfer functions is that photons injected onto the grid initially trace the source distribution before being transported.  One substep's worth of photons thus traces the source distribution, which can be significant at finite $\Delta x$ and $\Delta t$.  If each substep transports, then injects the sources into their own cells, then calls the
 chemistry, a substep's emission is still in its source cell when the rate is evaluated. Let
 $A(\boldsymbol k)$ be the transfer of one substep of transport and $f=1-e^{-\Delta x/\lambda}$ the fraction
 absorbed per substep. At the chemistry call each mode of the photon density holds the substep's injection plus what remains of the
@@ -79,7 +79,7 @@ exactly for any linear transport: the photon density keeps an unsmoothed copy of
 amplitude $f\simeq\Delta x/\lambda$, which exceeds $T_{\rm exact}$ for $k\Delta x>\pi/2$, and the continuum M1
 solution, $T_{\rm M1}\simeq3/(k\lambda)^2$, already for $k>(3/\lambda\Delta x)^{1/2}$.
 
-The above treatment of diffusion was in the time-continuous limit.  We find that it captures the essence of the effect but not the full effect.  To deduce the full effect, we need to start with the solution of the full
+The above treatment of diffusion was in the time-continuous limit.  We find that it captures the essence of the effect but not the full effect.  For the full effect, we solve the linearized
 scheme as it is run. In cell units, one of the $n=4$ transport updates of a substep maps the mode
 $\boldsymbol u=(\delta N,\ \boldsymbol s\cdot\delta\boldsymbol F)$ to $\mathsf m\,\boldsymbol u+\boldsymbol b$, with Courant
 number $C=1/n$ and
