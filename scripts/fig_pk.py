@@ -55,6 +55,9 @@ INJ1 = ("M1", "OTVET")  # runs also drawn with their sources injected after the 
 INJ1_STYLE = dict(ls=(0, (2.2, 1.6)), lw=0.9)
 INJ1_LABEL = "M1, OTVET: injected\nafter the transport"
 KMAX = 10.0  # h/Mpc: the largest k drawn (0: all)
+# ticks of the P/P_Rays axis for the limits the paper uses (a log axis this narrow
+# would otherwise be labelled only at 1)
+RATIO_TICKS = {(0.3, 3): [0.3, 0.5, 1, 2, 3], (0.5, 2): [0.5, 0.7, 1, 1.4, 2]}
 
 
 def read_blocks(path):
@@ -179,9 +182,10 @@ def panel_grid(blocks, titles, ylabel, out, ylim_ratio=(0.3, 3), pdfs=None, skip
         a1.set_yscale("log")
         lim = ylim_ratio[j] if isinstance(ylim_ratio, list) else ylim_ratio
         a1.set_ylim(*lim)
-        if lim == (0.3, 3):
-            a1.set_yticks([0.3, 0.5, 1, 2, 3])
-            a1.set_yticklabels(["0.3", "0.5", "1", "2", "3"])
+        if tuple(lim) in RATIO_TICKS:
+            ticks = RATIO_TICKS[tuple(lim)]
+            a1.set_yticks(ticks)
+            a1.set_yticklabels([f"{t:g}" for t in ticks])
             a1.minorticks_off()
         else:
             plain_log_labels(a1)
@@ -249,7 +253,7 @@ def main():
     ap.add_argument("--xhii-data", default=os.path.join(DATA, "pk_xHII_21cmfast.txt"),
                     help="the x_HII spectra (excursion_set.py figure output)")
     ap.add_argument("--xhii-out", default="fig2_pk_xHII", help="figure name under figures/")
-    ap.add_argument("--ratio-ylim", default="0.3,3", help="the P/P_rays axis of the x_HII figure")
+    ap.add_argument("--ratio-ylim", default="0.5,2", help="the P/P_rays axis of the x_HII figure (user, 2026-12-11: 0.3,3 before)")
     ap.add_argument("--only", choices=("all", "xhii", "gamma"), default="all")
     ap.add_argument("--kmax", type=float, default=KMAX, help="largest k drawn, h/Mpc (0: all)")
     ap.add_argument("--inj1", action="store_true", help="add the injection-after-transport curves of the runs INJ1")
@@ -296,7 +300,7 @@ def fig_gamma(kmax=KMAX, inj1=False):
         "the PDF panels are not the power-spectrum panels"
     # the PDF row was moved to fig_history.py (z = 4.99 only), 2026-11-18
     panel_grid([bs[h] for h in gam], titles, r"$\Delta^2_{\delta_\Gamma}(k)$",
-               os.path.join(FIG, "fig4_pk_gamma"), ylim_ratio=[(0.3, 3)] * (len(gam) - 1) + [(0.02, 30)],
+               os.path.join(FIG, "fig4_pk_gamma"), ylim_ratio=[(0.3, 3)] * len(gam),  # user, 2026-12-11: after overlap too (OTVET and M1 run off it; [(0.02, 30)] before)
                kmax=kmax, blocks1=inj1_blocks(os.path.join(DATA, "pk_suite.txt"), gam, inj1))
 
 
