@@ -57,7 +57,7 @@ INJ1_LABEL = "M1, OTVET: injected\nafter the transport"
 KMAX = 10.0  # h/Mpc: the largest k drawn (0: all)
 # ticks of the P/P_Rays axis for the limits the paper uses (a log axis this narrow
 # would otherwise be labelled only at 1)
-RATIO_TICKS = {(0.3, 3): [0.3, 0.5, 1, 2, 3], (0.5, 2): [0.5, 0.7, 1, 1.4, 2]}
+RATIO_TICKS = {(0.3, 3): [0.3, 0.5, 1, 2, 3], (0.5, 2): [0.5, 0.7, 1, 1.4, 2], (0.75, 1.5): [0.75, 1, 1.25, 1.5]}
 
 
 def read_blocks(path):
@@ -253,7 +253,7 @@ def main():
     ap.add_argument("--xhii-data", default=os.path.join(DATA, "pk_xHII_21cmfast.txt"),
                     help="the x_HII spectra (excursion_set.py figure output)")
     ap.add_argument("--xhii-out", default="fig2_pk_xHII", help="figure name under figures/")
-    ap.add_argument("--ratio-ylim", default="0.5,2", help="the P/P_rays axis of the x_HII figure (user, 2026-12-11: 0.3,3 before)")
+    ap.add_argument("--ratio-ylim", default="0.75,1.5", help="the P/P_rays axis of the x_HII figure (user, 2026-12-11: 0.5,2 and before it 0.3,3)")
     ap.add_argument("--only", choices=("all", "xhii", "gamma"), default="all")
     ap.add_argument("--kmax", type=float, default=KMAX, help="largest k drawn, h/Mpc (0: all)")
     ap.add_argument("--inj1", action="store_true", help="add the injection-after-transport curves of the runs INJ1")
