@@ -123,9 +123,7 @@ remaining floor is not an artifact: the exact solution averaged over a cell has 
 term, the source's own $1/r^2$ core.
 
 \emph{Rays.} The ray tracer runs the same test with its emission, splitting, merging and deposit unchanged,
-each cell transmitting $e^{-\Delta x/\lambda}$ of the photons deposited in it. A source cell emits 192 rays
-per substep, so the sources occupy one random cell in 512 ($P_L=512\,\Delta x^3\bar L^2$; M1 and OTVET with
-these sources reproduce their $T$ for a source in every cell to 6\%). With $r(k)$ the correlation
+each cell transmitting $e^{-\Delta x/\lambda}$ of the photons deposited in it. Because each source cell emits 192 rays per substep, a source in every cell would overwhelm the ray pool, so for this test for Rays only one random cell in 512 is a source. These sources are white noise, and since the transfer function of a linear transport does not depend on how the sources are arranged, the transfer function form this scheme can still be compared with the others.  With $r(k)$ the correlation
 coefficient of $N$ with the sources, the correlated part $rT$ is within 5\% of
 equation~(\ref{eq:app_exact}) at every $k$ for $\lambda=L/4$ and within 13\% for $\lambda=L$, for every
 pool size. The rays have no diffusion plateau, and their injection term is the true one: a ray deposits
