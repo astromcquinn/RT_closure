@@ -152,7 +152,7 @@ density $N$ and the flux $\chat\,\boldsymbol F$,
 \partial_t N + \chat\,\nabla\cdot\boldsymbol F &= S - \chat\kappa N,\\
 \partial_t \boldsymbol F + \chat\,\nabla\cdot(\mathsf D\,N) &= -\chat\kappa \boldsymbol F,
 \end{align}
-with a first-order Godunov scheme using global Lax–Friedrichs fluxes \citep{toro09} of
+\added{where $S$ is the photon emission rate per unit volume and $\kappa$ the absorption coefficient. We solve them} with a first-order Godunov scheme using global Lax–Friedrichs fluxes \citep{toro09} of
 wave speed $\chat$. %The sources $S$, the absorption $\kappa$ and the redshifting are those of the ray runs. 
 The closure methods we consider differ only in their ansatz for the
 Eddington tensor $\mathsf D$, the second angular moment of the intensity normalized to unit trace. We inject source photons in a more realistic manner than other moment closure codes, depositing each substep's emission over its first cell of travel after the transport, as a ray would (Appendix~\ref{app:convergence}), which we find affects these methods at $k\gtrsim 5\hmpc$ in our reionization simulations. We refer to this as first-cell injection.  M1 and OTVET are the two closures
@@ -194,7 +194,7 @@ background spreads isotropically instead of streaming outward.
   once the mean free path exceeds the box and is too isotropic in the other limit \citep{wu21}. \citet{gnedin01} apply it only to a local part of the field
   and carry the rest as an isotropic background, whose share is set by a
   global opacity. Our OTVET run includes this background following
-  \citet{gnedin01}, but it has a negligible effect at the redshifts we consider.\footnote{Following \citet{gnedin01}, in each RT substep, every cell moves up to $\Lambda\bar\epsilon$ of its photons, with $\bar\epsilon$ the mean emission per cell and
+  \citet{gnedin01}, but it has a negligible effect at the redshifts we consider.\footnote{Following \citet{gnedin01}, in each RT substep, every cell moves up to \added{$\Lambda\bar S\,\Delta t$ of its photon density, with $\bar S\,\Delta t$ the mean emission per substep of length $\Delta t$,} and
  $\Lambda=\exp[-\langle\kappa\rangle \int_{\rm box}d^3r/(4\pi r^2)]=\exp(-0.61\,\langle\kappa\rangle L)$, with $L$ the box size, into a
    second uniform field.  The volume-mean opacity $\langle\kappa\rangle$ is set by the
    last neutral gas, so $\Lambda$ is essentially zero until the last percent of the
@@ -206,8 +206,7 @@ background spreads isotropically instead of streaming outward.
   by $e^{-r/\lambda}$, summed over all periodic images. Attenuating at the mean free path gives the
   correct average anisotropy, but with one $\lambda$ for every
   direction. Here $\lambda$ is the photons' mean path, calculated from the photon budget at the start of each
-hydro step, $\lambda=\sum N/(\dot N_{\rm inj}\,\Delta t_{\rm RT})$, the
-summed photons in the box $N$ divided by the rate sources inject photons per RT timestep $\Delta t_{\rm RT}$.%\footnote{Since a substep is one cell of light travel, this is $\chat$ times the mean photon lifetime, so that the screened light, $\int e^{-r/\lambda}/(4\pi r^2)\,d^3r=\lambda$ per unit emission, totals the photons in the box. CROC \citep{gnedin14} instead takes its mean free path from observations, for the absorption of a separate isotropic background rather than in the tensor.}
+hydro step, \added{$\lambda=\chat\,\bar N/\bar S$, with $\bar N$ and $\bar S$ the box means of the photon density and of the emission rate, i.e.\ $\chat$ times the mean photon lifetime.}%\footnote{Since a substep is one cell of light travel, this is $\chat$ times the mean photon lifetime, so that the screened light, $\int e^{-r/\lambda}/(4\pi r^2)\,d^3r=\lambda$ per unit emission, totals the photons in the box. CROC \citep{gnedin14} instead takes its mean free path from observations, for the absorption of a separate isotropic background rather than in the tensor.}
 \item \textbf{Cone} (new method) is our most sophisticated closure method. It
   attenuates the sources' light by the HI along each direction, so that
   neutral gas casts shadows. From receivers spaced every 4 cells, 192
