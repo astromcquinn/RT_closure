@@ -108,7 +108,7 @@ Sources are the friends-of-friends halos (linking length 0.2) found on the
 fly at every hydro step, down to 20-particle halos with a total mass of $M=1.3\times10^8\,M_\odot$. Each halo's ionizing luminosity comes from abundance
 matching observed ultraviolet luminosity functions to a Sheth--Tormen mass function
 refit to the friends-of-friends halos of this box\chris{are these references giving the UVLFs used for the abundance matching?  Can we specify redshift ranges and minimum $M_{\rm UV}$?} \matt{will add}
-\citep{sheth99,bouwens21,bouwens22,donnan24,atek26}. %Below a turnover at halo masses of $M\approx3$--$5\times10^{11}\,M_\odot$, this gives approximately $L_{\rm UV}\propto M^{1.45}$ over $z=5-7$.
+\citep{sheth99,bouwens21,bouwens22,donnan24,atek26}. \added{The luminosity functions are those of \citet{bouwens22} at $z\approx5.9$ and 7.9, which combine the lensed Frontier Fields with the blank fields of \citet{bouwens21}, of \citet{atek26} at $z\approx7$ and of \citet{donnan24} at $z\approx9$, which together fix the shape of $L_{\rm UV}(M)$, and of \citet{donnan24} at $z=10$--12.5, which set only its normalization. They are observed down to $M_{\rm UV}\approx-14$, $-12.5$, $-15$ and $-17$ at $z\approx6$, 7, 8 and 9; we extrapolate their faint ends to $M_{\rm UV}=-12$ for the matching, and the fitted relation, $L_{\rm UV}\propto M^{1.45}$ at these masses, then extends the sources to our smallest halos, $M_{\rm UV}\approx-9.5$. We apply no dust correction.} %Below a turnover at halo masses of $M\approx3$--$5\times10^{11}\,M_\odot$, this gives approximately $L_{\rm UV}\propto M^{1.45}$ over $z=5-7$.
 The ionizing photon production efficiency is
 $\log\xi_{\rm ion}=25.38$ \citep{pahl25}, and the escape fraction is
 $f_{\rm esc}(z)=f_6\,[(1+z)/7]^{2.5}$ with $f_6=0.10$, similar in value and evolution to the escape fractions used by \citet{2026arXiv261138158D} to match observations.  The value of $f_6$ was selected so that our simulations approximately match observations of the ionizing photon mean free path\chris{If we are using $P(\tau_{\rm eff})$ for the Lya forest as one of the test observables, perhaps we want to match to $\Gamma_{\rm HI}$ measurements rather than $\lambda_{\rm mfp}$?}.  \matt{The models came close to the mfp first and so I stuck with them (not going to run again now).  Relatively small fesc differences have a big effect here since reionization is ending.....tuning was hard!}  We find this tuning requires a late end to reionization, in line with other studies \citep{kulkarni19,keating20}.
@@ -275,7 +275,7 @@ at $\xv=0.20$, 0.54 and 0.80 in the Rays simulation ($z=8.14$, 6.48 and 5.70).\l
 \includegraphics[width=0.8\linewidth]{figures/fig2_pk_xHII.pdf}
 \caption{The dimensionless power spectrum of the ionization fraction, $\Delta_{x_{\rm HII}}^2$ (top), the ratio of the power in this method to that of rays (middle)
 and the cross-correlation coefficient with the rays (bottom) at $\xv=0.20$,
-0.54 and 0.80 ($z=8.14$, 6.48 and 5.70) for all the considered radiative transfer methods (\S~\ref{sec:methods}) as well as 21cmFAST run on the sources of Rays.  }}
+0.54 and 0.80 ($z=8.14$, 6.48 and 5.70) for all the considered radiative transfer methods (\S~\ref{sec:methods}) as well as 21cmFAST run on the sources of Rays.}
 \label{fig:pkx}
 \end{figure}
 
