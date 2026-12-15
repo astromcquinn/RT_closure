@@ -1,0 +1,531 @@
+% Open Journal of Astrophysics class (openjournal.cls, from https://astro.theoj.org, "For Authors"; needs revtex4-1)
+\documentclass[iop]{openjournal}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\setcitestyle{authoryear,round,semicolon}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\textfloatsep}{\dimexpr7mm-\baselineskip\relax plus 10mm}
+
+% ADS journal macros used by refs.bib (a journal class defines them; \providecommand leaves those)
+\providecommand{\mnras}{MNRAS}\providecommand{\apj}{ApJ}\providecommand{\apjs}{ApJS}\providecommand{\aj}{AJ}
+\providecommand{\apjl}{ApJL}\providecommand{\aap}{A\&A}\providecommand{\jcap}{JCAP}
+\providecommand{\pasp}{PASP}\providecommand{\araa}{ARA\&A}\providecommand{\prd}{Phys.~Rev.~D}
+\providecommand{\nat}{Nature}\providecommand{\physrep}{Phys.~Rep.}\providecommand{\na}{New Astron.}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\mnote}[1]{\textcolor{magenta}{[#1]}}% review comments (2026-11-30 proofread)
+\renewcommand{\draft}[1]{\textcolor{orange}{[draft: #1]}}% the class defines \draft; redefined for notes
+\newcommand{\added}[1]{\textcolor{teal}{#1}}% new text for review (2026-12-12); \renewcommand{\added}[1]{#1} to accept it all
+\newcommand{\chat}{\hat{c}}
+\newcommand{\hmpc}{\,h\,\mathrm{Mpc}^{-1}}
+\newcommand{\mpch}{\,h^{-1}\,\mathrm{Mpc}}
+\newcommand{\xv}{x_{\rm V}}
+\newcommand{\Ndir}{N_{\rm OT}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\placeholder}[1]{\fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\textcolor{red}{To make:} #1}}}
+
+\begin{document}
+
+\title{Moment closures against ray tracing for modeling reionization}
+\author{\todo{authors}}
+\affiliation{\todo{affiliations}}
+
+\begin{abstract}
+We compare reionization simulations run with different moment closures, such as M1 and OTVET, against full ray-tracing radiative transfer, all implemented in the same hydrodynamics and dark matter code and using an emissivity prescription tuned to reproduce the measured $z=5$--6 mean free path of ionizing photons, which requires a late end to reionization.  For the morphology of reionization, every closure represents the structure well enough that radiative transfer is not a major modeling uncertainty until the last stages of reionization.  We also compare with 21cmFAST given the simulation's own sources, and find it only somewhat less accurate than M1, the least accurate closure approximation.  OTVET and especially M1 do not capture well the photoionization fluctuations after reionization, and numerical diffusion and the injection of the sources' photons also shape the small-scale fluctuations of the moment methods.  The width of the distribution of $\tau_{\rm eff}$ in $50\mpch$ segments changes little between the methods, but three of the four closures we study capture only part of the broadening that the photoionization fluctuations produce, a significant modeling error for studies that attribute this width to those fluctuations.  We also test two new closures, the optically thin tensor screened by the photons' mean free path and one that attenuates the light by the HI along each direction; the latter follows the ray tracing the most closely of all the closures, at a moderate computational cost.
+\end{abstract}
+\keywords{Reionization --- Intergalactic medium  --- Radiative transfer simulations --- Hydrodynamical simulations }% the UAT numbers were written from memory: check them at astrothesaurus.org
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+Moment methods that close the hierarchy with an ansatz for the second angular moment of the intensity are the workhorse of radiative transfer in large reionization
+simulations. The M1 method underlies RAMSES-RT \citep{rosdahl13}, ATON
+\citep{aubert08} and AREPO-RT \citep{kannan19}, and through AREPO-RT the
+Thesan simulations \citep{kannan22}. The optically thin variable Eddington
+tensor (OTVET; \citealt{gnedin01}) method underlies the CROC simulations
+\citep{gnedin14}. Before overlap, radiative transfer sets the morphology of reionization that
+21\,cm experiments will map \citep{Furlanetto2006}; after it, it sets the mean opacity and its scatter observed in the Ly$\alpha$ forest \citep{davies16,davies17}, as well as the mean free path of ionizing photons probed by Lyman-limit absorption \citep{becker21,zhu23}. Therefore, any errors these closures make may become errors in predicting the observables.
+
+The closures have known problems. M1 carries one flux direction per cell,
+so the light of several sources is merged into a single flux, and a source's light on top of a larger nearly isotropic background is transported isotropically instead of streaming outward.  The optically thin tensor ignores intervening absorbers, so
+it casts no sharp shadows \citep{gnedin01,petkova09}, and its
+normalization depends on the simulation box size, and so do the statistics of the radiation \citep{wu21}. CROC (using OTVET) and Thesan (using M1) disagree
+on the power spectrum of the photoionization rate, although controlled
+tests suggest the choice of closure is not the dominant cause
+\citep{gnedin25}. These tests compare moment methods with each other and with an analytic test case that we also revisit here, but not with the much more accurate method of tracing rays, as done here.
+
+One route to improving the closure is to follow rays to estimate the
+Eddington tensor, as \citet{finlator09} did with long characteristics to
+every source, recomputing the tensor only where the radiation field has
+changed significantly. Another route is to additionally evolve the
+second moment of the intensity and close at the third moment, but the direct
+extensions of M1 and OTVET, and any local closure for the third moment
+that depends only on the energy density and flux, are unstable
+\citep{gnedinkatz26}. Both of these routes are expensive.
+
+Here we test two-moment closures against adaptive ray tracing on full reionization simulations rather than the test problems that have often been considered \citep{iliev06,iliev09,wu21,gnedinkatz26}. A single code
+contains every closure and the rays of \citet{trac07}, with all other
+physics shared, so differences between runs come from the transfer alone.
+We also introduce two new closures; the more sophisticated of them, which
+attenuates the light by the HI along each direction, follows the rays
+more closely than M1 or OTVET at every stage of reionization. 
+
+This paper is organized as follows. Section~\ref{sec:methods} describes the simulations, the source model and its calibration, the ray tracing and moment methods we compare, including our two new closures, and our 21cmFAST calculations. Section~\ref{sec:morphology} compares the morphology of reionization between the methods, and Section~\ref{sec:gamma} the fluctuations in the photoionization rate and their effect on the mean free path and the distribution of Ly$\alpha$ forest effective optical depths. Section~\ref{sec:amr} examines how resolving the dense gas with adaptive mesh refinement changes the comparison, and Section~\ref{sec:conclusions} summarizes our conclusions. Appendix~\ref{app:convergence} tests the moment transport and the ray tracing against analytic solutions for a uniform mean free path, including the effects of numerical diffusion and of how the sources' photons are injected.
+
+%======================================================================
+\section{Simulations and radiative transfer}\label{sec:methods}
+
+
+All runs use a C++ port of the cosmological radiation-hydrodynamics code
+of \citet{trac07}, which couples a
+particle-mesh (PM) $N$-body solver for the dark matter, an Eulerian solver
+for the gas, and the transfer of ionizing radiation in five frequency
+groups with non-equilibrium hydrogen and helium chemistry and
+photoheating. With its original settings the port reproduces the Fortran
+code bit for bit on a set of validation problems. %The runs here enable a set of bookkeeping and physics corrections to the original, among them photon-conserving ray deposition and the consumption of a photon by every photoionization in dense gas. 
+The runs here replace the original code's moving-frame hydrodynamics scheme with an unsplit MUSCL--Hancock scheme with HLLC fluxes and a dual-energy formulation \citep{toro09}, which removes spurious heating of cold, supersonically moving gas. In our base runs, cooling is suppressed in gas denser than 200 times the mean to prevent runaway cooling, and supernova heating is off.
+
+The bulk of our comparison uses one suite of six runs that differ only in
+the radiative transfer (and, for one ray run, the treatment of
+recombinations). The box is $40\mpch$ on a
+side, with a $512^3$ grid for both the hydrodynamics and the radiative transfer ($78\,h^{-1}$\,kpc comoving cells) and $1024^3$ dark
+matter particles of $5.3\times10^6\,M_\odot$, whose forces are computed on
+a $2048^3$ mesh. The cosmology is $\Omega_m=0.27$,
+$\Omega_\Lambda=0.73$, $\Omega_b=0.045$, $h=0.70$, $\sigma_8=0.80$ and
+$n_s=0.96$. The initial conditions are a Zel'dovich realization at $z=100$
+of the no-wiggle linear power spectrum of \citet{eisenstein98}.  While $40\mpch$ is too small to capture the statistics of the ionization field \citep{barkana04, furlanetto04}, the relative comparison of different radiative transfer methods should be less dependent on the box size.  Furthermore, because we resolve enough dense systems to limit the mean free path of ionizing photons to values similar to those observed, we think the differences between methods are likely close to what one would find in realistic reionization simulations.
+
+
+
+
+Sources are the friends-of-friends halos (linking length 0.2) found on the
+fly at every hydro step, down to 20-particle halos with a total mass of $M=1.3\times10^8\,M_\odot$. Each halo's ionizing luminosity comes from abundance
+matching observed ultraviolet luminosity functions to a Sheth--Tormen mass function
+refit to the friends-of-friends halos of this box
+\citep{sheth99,bouwens21,bouwens22,donnan24,atek26}. %Below a turnover at halo masses of $M\approx3$--$5\times10^{11}\,M_\odot$, this gives approximately $L_{\rm UV}\propto M^{1.45}$ over $z=5-7$.
+The ionizing photon production efficiency is
+$\log\xi_{\rm ion}=25.38$ \citep{pahl25}, and the escape fraction is
+$f_{\rm esc}(z)=f_6\,[(1+z)/7]^{2.5}$ with $f_6=0.10$, similar in value and evolution to the escape fractions used by \citet{2026arXiv261138158D} to match observations.  The value of $f_6$ was selected so that our simulations approximately match observations of the ionizing photon mean free path.  We find this tuning requires a late end to reionization, in line with other studies \citep{kulkarni19,keating20}.
+
+% f_esc checked 2026-11-30: every run of the suite has f_esc = 0.1, f_esc_beta = 2.5, f_esc_z0 = 6 and xi_ion = 25.38
+% f6 = 0.10 and the continuous c-hat schedule: the late-end suite reion512late* of
+% 2026-11-11 (NewRadHydroCode main 6658086, legacy_physics = 0 with P11, no SN heating).
+
+All runs use case B recombination and hence on-the-spot absorption of the
+recombination photons, except one ray run with case A recombination and
+the recombination radiation transported (``Rays, case A + RR''). %As in the original code, cooling is suppressed above 200 times the mean density, and a cell denser than 50 times the mean (overdensity $\delta>50$) removes only a fraction $e^{-(\delta-50)/50}$ of the photons its photoionizations use, so the densest gas neither consumes nor shields much radiation.
+The reduced speed of light follows the volume-weighted ionized fraction
+$x$ of the previous hydro step. It is piecewise linear through
+$(x,\chat/c)=(0.125,0.1)$, $(0.375,0.2)$, $(0.625,0.3)$ and $(0.875,0.5)$,
+and constant outside them, a schedule designed from a series of tests so that the ionization history is converged to $\Delta z<0.1$.  Every HI photoionization rate ($\Gamma_{\rm HI}$) statistic uses
+$\Gamma_{\rm HI}$ averaged over the radiative transfer (RT) substeps of the hydro step, which
+removes most of the rays' sampling noise. Since the runs share their
+initial conditions and sources, and their histories agree to $\delta x_{\rm HI, M}\lesssim 0.02$ at fixed $z$ with the moment methods slightly ahead of the rays (Fig.~\ref{fig:hist}, left panel), we compare them at fixed redshift. Figure~\ref{fig:hist} also shows the median $\Gamma_{\rm HI}$ in ionized cells (middle panel) as well as the mean free path of every run (right panel), both alongside measurements at $z=5$--6.
+
+While the mean free path matches observations, $\Gamma_{\rm HI}$ is low.  This mismatch is at least partly explained by not resolving Lyman-limit systems---one can never match both the true $\Gamma_{\rm HI}$ and $\lambda_{\rm mfp}$ of our universe unless these structures are resolved.  Even simulations in $1\mpch$ boxes with $1\,h^{-1}$\,kpc cells, nearly a hundred times finer than our base grid, are converged in the recombination rate only at the factor of two level during the first ten megayears after the gas is ionized, and in the mean free path to $\approx30\%$ \citep{daloisio20}, and so the most realistic simulations of the morphology of reionization require subgrid prescriptions for dense gas \citep{cain21,cain23,cain24}. While still not converged, to better resolve the Lyman-limit systems we have added adaptive mesh refinement to our cosmological radiative transfer code, in which a cell is refined by a factor of two once its gas mass exceeds 8 times the mean gas mass of a base cell.  We then ran $512^3$ base-grid simulations with two levels of refinement for the gas and radiation (the PM grid already has the maximum resolution), using both Rays and the M1 closure.  This allows us to comment on how better resolving absorbers affects our conclusions (Section~\ref{sec:amr}), and we find that it slightly alleviates the mismatch with the observed $\Gamma_{\rm HI}$: at $z=5$ the refined Rays run has a $\approx20\%$ lower $\Gamma_{\rm HI}$ than the unrefined one but a 40\% shorter mean free path, so its $\Gamma_{\rm HI}$ at a given mean free path is $\approx30\%$ higher. We ran these simulations with a 30\% higher $f_{\rm esc}$ (i.e., $f_6=0.13$) to give a similar ionization history, as there are more recombinations in the adaptive simulations since Lyman-limit systems are better resolved. %However, even these simulations do not resolve the photo-evaporating systems that play a large role in setting the mean free path after reionization, which likely requires $\sim10\times$ our spatial resolution \citep{emberson13,park16,daloisio20}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_history.pdf}
+\caption{Comparison of the global quantities from our simulation suite run with the same sources but different radiative transfer methods. Left: the mass-weighted neutral fraction of every run against redshift. Middle: the median $\Gamma_{\rm HI}$ of highly ionized cells with $x_{\rm HI}<10^{-2}$, and the measurements of \citet{gaikwad23} (squares). Right: the 912\,\AA\ mean free path from random starts, and the measurements of \citet{becker21} (squares) and \citet{zhu23} (diamonds).}
+\label{fig:hist}
+\end{figure}
+%Making it continuous in $x$ avoids the jumps in $\Gamma_{\rm HI}$ that a stepped schedule causes each time it switches. Radiation is redshifted by the distance it travels rather than by elapsed time, which is appropriate for $\chat<c$. The radiative transfer starts at $z=15$ and the runs end at $z=5$.
+
+\subsection{Radiative transfer methods}
+\label{ss:methods}
+
+The radiative transfer methods we consider are as follows.
+
+\paragraph{Rays.} Our reference is the adaptive ray tracing of \citet{trac07}. Each source cell emits 192 rays per RT substep along HEALPix
+directions \citep{gorski05}, with a new random rotation for every source and substep, which split as they travel so that every cell
+they reach is crossed by several rays \citep{abel02,trac07}, and deposit
+their photoionizations cell by cell, with rays merging to maintain a fixed memory budget of 15 rays per cell.\footnote{Once more than a quarter of the pool is in use, the rays are ranked each substep by the photons they carry, and a ray that is not among the brightest quarter of the pool's capacity is merged with the other such rays in its cell that travel within the same one of 48 directions (the HEALPix pixels of
+$N_{\rm side}=2$). The rays that carry most of the photons thus keep their full angular resolution,
+and only the faint ones are coarsened. Merging begins early in reionization.}  We have rerun the fiducial Rays run with a pool of 64 rays per cell and find negligible difference: the $\Gamma_{\rm HI}$ power spectrum in any mode changes by at most 4\% at any epoch (Appendix~\ref{app:convergence}).  %One comparison run uses case-B recombination, the other case A with the recombination radiation transported.
+
+\paragraph{Moment methods.} For each frequency group, we evolve the photon
+density $N$ and the flux $\chat\,\boldsymbol F$,
+\begin{align}
+\partial_t N + \chat\,\nabla\cdot\boldsymbol F &= S - \chat\kappa N,\\
+\partial_t \boldsymbol F + \chat\,\nabla\cdot(\mathsf D\,N) &= -\chat\kappa \boldsymbol F,
+\end{align}
+\added{where $S$ is the photon emission rate per unit volume and $\kappa$ the absorption coefficient. We solve them} with a first-order Godunov scheme using global Lax–Friedrichs fluxes \citep{toro09} of
+wave speed $\chat$. %The sources $S$, the absorption $\kappa$ and the redshifting are those of the ray runs. 
+The closure methods we consider differ only in their ansatz for the
+Eddington tensor $\mathsf D$, the second angular moment of the intensity normalized to unit trace. We inject source photons in a more realistic manner than other moment closure codes, depositing each substep's emission over its first cell of travel after the transport, as a ray would (Appendix~\ref{app:convergence}), which we find affects these methods at $k\gtrsim 5\hmpc$ in our reionization simulations. We refer to this as first-cell injection.  M1 and OTVET are the two closures
+in common use in reionization simulations; we also consider two new ones, which we call `Screen' and `Cone'. All methods are briefly described here:
+\begin{itemize}
+\item \textbf{M1}
+assumes that the light in each cell is symmetric about the direction of
+its flux, $\hat{\boldsymbol{n}}=\boldsymbol F/|\boldsymbol F|$. A unit-trace tensor with this symmetry has the form
+\begin{equation}
+\mathsf{D}=\frac{1-\chi}{2}\,\mathsf{I}+\frac{3\chi-1}{2}\,\hat{\boldsymbol{n}}\hat{\boldsymbol{n}}\T,
+\qquad
+\chi(f)=\frac{3+4f^2}{5+2\sqrt{4-3f^2}},
+\label{eqn:m1}
+\end{equation}
+where the Eddington factor $\chi=\hat{\boldsymbol{n}}\cdot\mathsf{D}\,\hat{\boldsymbol{n}}$ is the mean squared cosine of the photon directions about $\hat{\boldsymbol{n}}$. M1 sets $\chi$ from the local reduced flux $f=|\boldsymbol{F}|/N$ with the second relation, which follows from taking the light to be isotropic in some moving frame \citep{levermore84}, or equivalently from maximizing the photon entropy at fixed $N$ and $\boldsymbol F$ \citep{dubroca99}. It runs from $\chi=1/3$ for isotropic light ($f=0$) to $\chi=1$ for a single beam ($f=1$).
+The closure is exact in these two limits, where the energy density and flux fix
+the angular distribution: isotropic light ($\mathsf{D}=\mathsf{I}/3$) and a single beam
+($\mathsf{D}=\hat{\boldsymbol{n}}\hat{\boldsymbol{n}}\T$). It needs only each
+cell's own $N$ and $\boldsymbol F$, which makes it cheap and local, and the resulting
+equations conserve photons and keep $f\le1$. With
+one flux direction per cell, however, it cannot represent light arriving
+from several directions: crossing beams merge into a single beam along
+their mean direction, and a source's light on top of a nearly isotropic
+background spreads isotropically instead of streaming outward.
+
+\item \textbf{OTVET} takes $\mathsf D=\mathsf h=\mathsf S/{\rm tr}\,\mathsf S$,
+  the optically thin Eddington tensor of the current sources
+  \citep{gnedin01}, applied here to the whole radiation field,
+  \begin{equation}
+  \mathsf S(\boldsymbol x)=\sum_s L_s\,\frac{\boldsymbol d_s\boldsymbol d_s\T}{|\boldsymbol d_s|^4},
+  \qquad \boldsymbol d_s=\boldsymbol x-\boldsymbol x_s,
+  \label{eqn:otvet}
+  \end{equation}
+  with each source $s$ of luminosity $L_s$ at its nearest periodic image,
+  computed by FFT once per hydro step. The tensor is non-local and exact
+  around an isolated source, so it keeps the radial geometry of the
+  light. It ignores absorption, though, and counts sources only out to
+  half a box, so applied to the whole field it becomes too anisotropic
+  once the mean free path exceeds the box and is too isotropic in the other limit \citep{wu21}. \citet{gnedin01} apply it only to a local part of the field
+  and carry the rest as an isotropic background, whose share is set by a
+  global opacity. Our OTVET run includes this background following
+  \citet{gnedin01}, but it has a negligible effect at the redshifts we consider.\footnote{Following \citet{gnedin01}, in each RT substep, every cell moves up to \added{$\Lambda\bar S\,\Delta t$ of its photon density, with $\bar S\,\Delta t$ the mean emission per substep of length $\Delta t$,} and
+ $\Lambda=\exp[-\langle\kappa\rangle \int_{\rm box}d^3r/(4\pi r^2)]=\exp(-0.61\,\langle\kappa\rangle L)$, with $L$ the box size, into a
+   second uniform field.  The volume-mean opacity $\langle\kappa\rangle$ is set by the
+   last neutral gas, so $\Lambda$ is essentially zero until the last percent of the
+ volume ionizes. Since only newly emitted photons enter the background, it holds 2\% of the
+   photons in flight at $z=5$, the lowest redshift we consider.  CROC \citep{gnedin14} also carries a separate isotropic background, but its absorption follows an observed fit to Lyman-limit absorption, while the local sources keep the optically thin tensor, as here.}
+  
+%\item \textbf{Split} (new method) is a simple tweak of OTVET that improves its major diffency, that it does not capture the ionizing background when the mean free path becomes larger than the box.  In this new method, OTVET  tensor is applied only to the photons the optically thin approximation  accounts for, $N_{\rm OT}$, and the rest of the cell's photons are  isotropic, $\mathsf D=\mathsf I/3+\min(1,N_{\rm OT}/N)\,(\mathsf h-\mathsf I/3)$. Where those schemes set the isotropic share with a global opacity or an  observed mean free path and transport it as a second field, the split  takes it cell by cell from the solution's own photons, with no free parameter and at no extra cost.  This cures pathologies in OTVET
+\item \textbf{Screen} (new method) improves upon OTVET by attenuating the sources' light
+  by $e^{-r/\lambda}$, summed over all periodic images. Attenuating at the mean free path gives the
+  correct average anisotropy, but with one $\lambda$ for every
+  direction. Here $\lambda$ is the photons' mean path, calculated from the photon budget at the start of each
+hydro step, \added{$\lambda=\chat\,\bar N/\bar S$, with $\bar N$ and $\bar S$ the box means of the photon density and of the emission rate, i.e.\ $\chat$ times the mean photon lifetime.}%\footnote{Since a substep is one cell of light travel, this is $\chat$ times the mean photon lifetime, so that the screened light, $\int e^{-r/\lambda}/(4\pi r^2)\,d^3r=\lambda$ per unit emission, totals the photons in the box. CROC \citep{gnedin14} instead takes its mean free path from observations, for the absorption of a separate isotropic background rather than in the tensor.}
+\item \textbf{Cone} (new method) is our most sophisticated closure method. It
+  attenuates the sources' light by the HI along each direction, so that
+  neutral gas casts shadows. From receivers spaced every 4 cells, 192
+  cones that together cover the sky are marched outward through
+  progressively coarser copies of the source emissivity and of the HI
+  column, matched to each cone's width. The cost therefore grows only
+  logarithmically with distance and does not depend on the number of
+  sources.\footnote{The cones are HEALPix pixels \citep{gorski05}
+  (half-opening $\approx8^\circ$). The coarse copies are mip-maps
+  \citep{williams83,crassin11}: a pyramid of grids built once per
+  update, each level holding the averages over the $2^3$ cells of the
+  level below. Each step along a cone reads the level whose cells are
+  between half and one cone width across, and advances by half the cone
+  width. The march continues through the periodic images to 8 box
+  lengths. The emission found at each step is attenuated by the
+  transmission of the HI column accumulated up to that step, averaged
+  over the source spectrum with weights proportional to each frequency's
+  contribution to $\Gamma_{\rm HI}$. Before the column is coarsened, each
+  cell's optical depth in the lowest frequency group is capped
+  at unity, so that one dense cell cannot block a whole cone. This stands
+  in for the covering fraction of absorbers smaller than a cone.}
+ Each cone's attenuated light then enters the tensor along the cone's
+direction, as the sources do in Eq.~(\ref{eqn:otvet}). Within 8 cells, the receivers are too sparse to follow the changing
+  direction to nearby sources, so there the optically thin tensor is used
+  instead.  The cones count the present light of every source out to 8 box lengths
+as if it had always been shining, whereas the solution's photons travel
+at $\hat c$ and have been in flight only since their emission, so the
+cones' light is further attenuated by $e^{-r/\lambda_x}$, with
+$\lambda_x$ set so that the cones' light matches the photons the solution holds in the ionized cells.\footnote{Each hydro step, $\lambda_x$ is chosen so that the
+cones' light in the ionized cells equals the photons the solution holds
+there; when it does not exceed them, as during most of overlap, there is
+no cutoff.}  The receivers' cone light is interpolated to every cell (with trilinear weighting) and added to the optically thin light from within 8 cells, and the sum gives the cell's tensor.
+\end{itemize}
+The wall time of every moment run is 12--13 hours on 192 cores, and the ray runs take 21--22 hours.
+About three of those hours go to our implementation of the first-cell injection, which was not
+parallelized when these runs were made; with the sources injected into their own cells the moment runs take 9--10 hours. While computing the Eddington tensor is only $\sim 10$--20\% of the compute time for the moment runs, it takes twice as long for Screen as for OTVET, and $3\times$ as long for Cone as for OTVET. M1 needs no separate tensor calculation.
+
+We also compare the radiative transfer models with 21cmFAST \citep{mesinger11,murray20}, which does no radiative
+transfer. Instead, it smooths the ionizing photons that the sources have produced and the density on spheres of
+decreasing radius around each cell, and marks the cell ionized if, on any sphere, the photons
+outnumber the hydrogen atoms in it. This methodology is motivated by excursion set models for reionization \citep{furlanetto04}. We give 21cmFAST (version 4.3.1) the same sources as our other runs: in each cell, the ionizing photons that have been emitted there up to that time, which 21cmFAST's halo-based source models take as their input. \added{Because our sources are dynamical, we do not let 21cmFAST infer the cumulative photons from the collapsed fraction at each snapshot, as it normally does: we sum the photons each source actually emitted, in the cell where it was at the time, so the excursion set receives exactly the photons emitted in the radiative transfer runs, each in the cell where it was emitted (with no advection by peculiar velocities), and differs from them only in how it places the ionization.}  (We note that 21cmFAST in this limit is equivalent to semi-numerical models such as that of \citet{zahn07} with top-hat smoothing, which likewise ionize a cell when the photons in some sphere around it outnumber the hydrogen atoms in that sphere, and so account for its overdensity.)\footnote{We turn off 21cmFAST's prescription for inhomogeneous recombinations, which uses a subgrid density distribution to count the recombinations in each cell's ionized gas below the self-shielding density; a mean number of recombinations per atom is instead absorbed into the photon normalization. We keep 21cmFAST's default maximum radius $R_{\rm max}=15$\,Mpc (comoving), which stands in for the mean free path set by the dense absorbers in which most recombinations occur, and which is within a factor of two of the mean free path late in reionization in our runs (17 comoving Mpc at $z\approx5.5$, when the volume is 88\% ionized). The maximum radius matters only at the very end of reionization ($\xv\approx0.97$ in tests with 21cmFAST's own source model, beyond the epochs we compare), where a box-sized $R_{\rm max}$ agrees with Rays less well than our choice.}  At each redshift we scale the total number of photons so that 21cmFAST matches the volume-weighted ionized fraction of Rays (such schemes give values of $\xv$ that are inconsistent with their assumed sources at the level of tens of percent). %We also ran 21cmFAST with its own source model, which gives each sphere the photons of the halos expected inside it given its mean density, with the photons ofa halo of mass $M$ scaling as $M^{1+\alpha_\star}$ and $\alpha_\star\approx0.45$ from our abundance matching ($L_{\rm UV}\propto M^{1.45}$), normalized in the same way. It is much less accurate (\S~\ref{sec:morphology}), whether its sources scale as $M$ or as our $M^{1.45}$.  % R_max was tested with this source model only 
+
+
+
+
+%======================================================================
+\section{Results}
+\subsection{Morphology of reionization}\label{sec:morphology}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_maps_xHII.png}
+\caption{Comparison of $x_{\rm HII}$ for different radiative transfer methods in 8-cell ($0.625\mpch$) slabs through the middle of the $40\mpch$ box
+at $\xv=0.20$, 0.54 and 0.80 in the Rays simulation ($z=8.14$, 6.48 and 5.70).\label{fig:maps}}
+\end{figure}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig2_pk_xHII.pdf}
+\caption{The dimensionless power spectrum of the ionization fraction, $\Delta_{x_{\rm HII}}^2$ (top), the ratio of the power in this method to that of rays (middle)
+and the cross-correlation coefficient with the rays (bottom) at $\xv=0.20$,
+0.54 and 0.80 ($z=8.14$, 6.48 and 5.70) for all the considered radiative transfer methods (\S~\ref{sec:methods}) as well as 21cmFAST run on the sources of Rays. At $\xv=0.80$, 21cmFAST's ratio runs off the axis at $k\approx0.2\hmpc$, where it reaches 1.6.}
+\label{fig:pkx}
+\end{figure}
+
+
+
+
+
+
+Figure~\ref{fig:maps} shows the ionized fraction in a $0.625\mpch$-thick slab through the
+box at three stages of reionization. All the RT methods agree reasonably well on the morphology, with the agreement the best at the earliest time shown ($\xv=0.20$). Even 21cmFAST, which does no radiative transfer, captures most of the structure, as previous comparisons have shown \citep{zahn07,zahn11,mesinger11}, though with simulations further from matching observations of the post-reionization IGM. %Given the sources of Rays, its bubbles sit where those of Rays do, but they are rounder and their edges smoother.  Unlike in those studies, our comparison is to simulations whose mean free paths are tuned to match observations, and it is therefore a more realistic test of 21cmFAST.   
+More quantitatively, the fraction of cells whose $x_{\rm HII}$ differs from that of Rays by more than 0.5 is 1\% for Cone, OTVET and Screen, 2\% for M1 and 6\% for 21cmFAST at $\xv=0.20$, and 2\% for Cone, 3\% for OTVET and Screen, 7\% for M1 and about 10\% for 21cmFAST at $\xv=0.54$ and 0.80 (15--20\% at all three epochs with 21cmFAST's own source model). % 1.9--2.0\% of the cells differ from the rays by more than 0.5 in $x_{\rm HII}$ for the cone at $z=6.48$ and 5.70, 2.6--2.9\% for OTVET and the screen, and 7.1--7.4\% for M1.
+
+Of the closures, M1 departs most from Rays, although it is still closer to Rays than 21cmFAST is. M1's local closure merges the
+light of several sources into one flux per cell, so its
+fronts are rounder than those of Rays and can be either ahead of or behind them. OTVET's fronts follow the positions of the fronts in Rays better, likely because its tensor points at the sources. Nevertheless, they are also
+somewhat rounder, likely because OTVET illuminates
+every front from all sides at the optically thin rate. Cone, our most complete closure, which attenuates the light by
+the HI along each direction, gives a morphology a bit closer to that of Rays than OTVET does.
+
+%21cmFAST, applied to the same density field with sources matched to thesuite's, differs far more from the rays than any RT method does.  21cmFast does essentially no radiative transfer, assigning ionization based on smoothing the distribution of emission and asking if there are enough photons on any sphere around a pixel to ionize that sphere, and marking it as ionized if the answer is `yes'. It ionizes the largest overdense region completely and early, while many of the isolated bubbles the rays grow around individual sources are absent.
+
+Figure~\ref{fig:pkx} quantifies these differences with the power spectrum
+of $x_{\rm HII}$, its ratio to that of Rays and the cross-correlation
+coefficient with Rays, $r(k) \equiv P_{\rm Rays-X}/\sqrt{P_{\rm Rays}P_{\rm X}}$, where $P_{\rm Rays-X}$ is the cross power between Rays and method $X$. Although our $40\mpch$ box is too small for these statistics to be converged, the relative comparison of the methods is likely to be similar in a larger box. On large scales ($k\lesssim0.5\hmpc$), every RT method has the
+power of Rays to within $\approx 20$\% until $\xv\approx0.8$, and the methods other than M1 are closer (within 5\% for Cone).  The closures differ mainly at higher wavenumbers, which is clearest in the cross-correlation coefficient (bottom panels): at $k\approx2\hmpc$ and $\xv=0.80$, $r=0.96$ for Cone, 0.91 for OTVET, 0.90 for Screen and 0.55 for M1. %Early in reionization ($\xv=0.20$), when most bubbles surround one or a few sources, every closure is within 3\% of the power of Rays at $k\le2\hmpc$ with $r>0.9$ ($>0.98$ for all but M1); the closures lose power only at $k\gtrsim4\hmpc$, by $\approx15$\% at $k\approx8\hmpc$ due to their smoother fronts. By $\xv=0.80$ this deficit grows to 20--30\%.
+In contrast, 21cmFAST, even with the sources of Rays, has up to 60\% more power than Rays on the largest scales in the box by $\xv=0.80$, and its cross-correlation coefficient falls faster than that of any closure. %With its own source model 21cmFAST does much worse (not shown), with up to 3$\times$ the power of Rays on large scales and $r<0.5$ at $k\gtrsim1.5\hmpc$ already at $\xv=0.20$.   These disagreements are larger than found in previous studies \citep{zahn07,zahn11,mesinger11}, likely because of the short mean free path in our simulations, although the small size of our box may amplify the differences.
+
+Also shown is a ray-tracing run that uses case-A recombination and transports the recombination radiation. It is much closer to the fiducial Rays run (case B, on the spot) than any closure is, within 5\% of its power and with $r>0.99$ at $k\le2\hmpc$, so the treatment of recombination radiation matters less than the closure. 
+
+
+
+\subsection{Fluctuations in the photoionization rate}
+\label{sec:gamma}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_gamma_maps.png}
+\caption{$\Gamma_{\rm HI}$ in the $40\mpch\times40\mpch$ slabs of Fig.~\ref{fig:maps} (8 cells thick) at $z=5.70$, 5.24 and 4.99 ($\xv=0.80$, 0.96 and 1.00 in the rays), for all six runs, divided by the rays' median $\Gamma_{\rm HI}$
+of the ionized cells at that redshift and shown in bands at factors of 1.25, 2 and 4; neutral gas is black.}
+\label{fig:mapsg}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=.8\linewidth]{figures/fig4_pk_gamma.pdf}
+\caption{As Fig.~\ref{fig:pkx}, for $\delta_\Gamma=\Gamma_{\rm HI}/\langle\Gamma_{\rm HI}\rangle-1$ at $\xv=0.54$, 0.80,
+0.96 and after overlap ($z=4.99$), for every method. After overlap, OTVET and M1 run off the ratio axis (see text). %\draft{Alternative: at $z\approx6.0$, 5.5 and 5.0 (snapshots 5.97, 5.48, 4.99; needs a \texttt{--z} option in \texttt{rt\_suite\_figures.py}).}
+}
+\label{fig:pkg}
+\end{figure}
+
+The closures should differ more in the photoionization rate than in the
+ionized fraction, especially after reionization \citep{wu21}. Figure~\ref{fig:mapsg} shows $\Gamma_{\rm HI}$ in the
+same slab, relative to the median of Rays in the ionized gas. The median $\Gamma_{\rm HI}$ of the ionized cells
+($x_{\rm HI}<10^{-2}$; Fig.~\ref{fig:hist}, middle) is within $\approx10$\% of that of Rays at every snapshot from
+$z=6.9$ to 5 for M1, Cone and the case A + RR Rays run, while OTVET and
+Screen are 15--30\% low at $z=5.2$--6.2.  This holds for both of the source injection schemes we consider well motivated, the first-cell injection of our runs and injection after the transport (Appendix~\ref{app:convergence}).\footnote{It does not hold for injection before the transport, in which a source's photons are moved away from its cell before they can ionize it: in $256^3$ runs of a $20\mpch$ box, M1's median $\Gamma_{\rm HI}$ is then 20\% above that of Rays at $\xv\approx0.8$ and 40\% above after overlap (2\% and 8\% with the first-cell injection), and the cells that host sources are three to four times more neutral than with the other two schemes.}  The spatial distribution of $\Gamma_{\rm HI}$, however, differs considerably between the methods. Inside the
+bubbles, the two Rays runs and Cone show a rate that
+falls away from each source: the proximity zones are resolved. M1 fills its
+bubbles with a more uniform rate and has large coherent excesses where the radiation should be weak, such as at the bottom right at $z=4.99$. OTVET has the
+structure of Rays inside the bubbles but at a lower level, as it over-counts distant sources, which reduces the local enhancements. Screen gives
+a more mottled field during reionization, as its single attenuation length
+over-weights the nearest sources where the local mean free path is longer. After overlap ($z=4.99$, bottom row), OTVET is the most inhomogeneous: its tensor counts only the sources within half a box (the minimum-image cube around each cell), so once the photons' mean free path exceeds that, it concentrates the light around the source clusters.
+
+Figure~\ref{fig:pkg} quantifies this with the power spectrum of
+$\delta_\Gamma=\Gamma_{\rm HI}/\langle\Gamma_{\rm HI}\rangle-1$ (top), its ratio to that of Rays (second row) and its cross-correlation coefficient with Rays (third row). During reionization ($\xv=0.54$ and
+0.80), OTVET and Cone have the power closest to that of Rays (within 50\% at
+$k\le2\hmpc$, with $r\ge0.95$).
+Screen has 2--3 times the power of Rays at $k\approx2\hmpc$, the
+mottling of Figure~\ref{fig:mapsg}. M1 is 10--40\% low at $k\le2\hmpc$, and its
+correlation coefficient with Rays dips to 0.6--0.7 at $k\approx0.5$--$1.5\hmpc$ (0.55 at $\xv=0.80$). Near the end of reionization ($\xv=0.96$), at $k=0.5$--$2\hmpc$, OTVET
+and Screen have up to $2$ times the power of Rays
+and M1 $\approx 0.5$ times, while Cone has $\approx1.3$ times. Part of these differences is timing: at this redshift the moment runs are slightly further along ($\xv=0.97$--0.98), with fewer neutral islands, where $\Gamma_{\rm HI}\approx0$, so their power is biased low; M1's deficit is therefore partly timing, and the excess of OTVET and Screen would likely be larger at a matched $\xv$.
+
+After overlap the methods separate sharply. At $z=4.99$, OTVET has
+$\approx 4\times$ the power of Rays over most of the wavenumbers shown, yet $r(k) \gtrsim 0.8$. This
+is the normalization error of \citet{wu21}: the fluctuations are overestimated once the mean free path exceeds the box (and underestimated in the converse limit).\footnote{The excess reflects the tensor's normalization rather than a mis-modeled mean free path, which our runs approximately match to observations. The background of \citet{gnedin01} is meant to correct it: it moves a share $\Lambda$ of the emission into an isotropic field rather than adding photons, so it conserves the box's photons and changes only the tensor of that share. With $\Lambda$ set by the photons' own mean free path, $\Lambda\approx e^{-0.61L/\lambda}$, the anisotropic share of the light would be $\approx0.61L/\lambda$ for $\lambda\gg L$, which with the minimum-image normalization gives the exact anisotropy, $\propto1/(4\pi\lambda)$. In our runs, the background stays inactive because $\Lambda$ uses the volume-mean opacity, which the last neutral gas dominates. \added{A variant of OTVET that instead treats as isotropic the photons in each cell that the optically thin estimate does not account for, which in a tensor-level comparison matches this background with the photons' own mean free path, roughly halves OTVET's excess after overlap in our box, to about twice the power of Rays at $k\lesssim2\hmpc$.} CROC \citep{gnedin14} instead sets its background's absorption from observations. Unlike the background of \citet{gnedin01}, it takes no share of the emission from the local field, which keeps all of the box's light with the optically thin tensor; its isotropic field carries only the difference between the observed mean intensity and the box's own, which vanishes when the box's mean free path matches the observed one, so we expect a similar post-overlap excess there.}  M1 errs the other way, with 4--9
+times too little power at $k=0.5$--$2\hmpc$ (a ratio to Rays of 0.1--0.3) and $r$ well below unity on the largest scales in the box. With one flux direction per cell, M1 cannot represent a source's light on top of a
+nearly isotropic background. The differences of M1 and OTVET from Rays shrink toward higher $k$, whereas in the linear solutions of \citet{wu21} they do not: M1 falls ever further below exact radiative transfer, and OTVET stays offset from it by a constant factor (Appendix~\ref{app:convergence}). We attribute this to numerical diffusion in the moment solvers. Appendix~\ref{app:convergence} studies a problem with a uniform mean free path and shows that the numerical diffusion is large for these moment methods and Rays is much less diffusive.\footnote{We also implemented a second-order transport scheme, which reduces this diffusion. It lowers the power at high wavenumbers in the test of Appendix~\ref{app:convergence}, but raises it in the reionization simulation: second-order M1 has 1.5--2.5 times the $\Gamma_{\rm HI}$ power of first-order M1 at $k\approx2$--$10\hmpc$, and a lower correlation with Rays. Nearly all of the excess is in wavevectors in or near the coordinate planes of $k$-space. Around a source that the grid does not resolve, M1 with little numerical diffusion channels the light into beams along the grid axes, whereas a source spread over three or more cells stays round. The numerical diffusion of the first-order scheme removes most of this anisotropy, and away from the coordinate planes the second-order run has less power than the first-order one at $k=3$--$6\hmpc$, as the test predicts.}
+
+
+
+
+
+%Case-A recombination with the recombination radiation transported changes the rays' power by only 3--13\% at $k\ge0.5\hmpc$, less than any closure does, and leaves the one-point distribution almost unchanged (widths within 0.02\,dex).
+
+
+The left panel of Fig.~\ref{fig:taueff} shows the one-point distribution of $\Gamma_{\rm HI}$ after overlap at $z=4.99$ (the methods agree better before overlap).  Other than Cone, none of the closures reproduces the tail to low $\Gamma_{\rm HI}$ and, other than M1, they somewhat overpredict the high-$\Gamma_{\rm HI}$ tail.  The low tail is missed because the closures do not properly attenuate the radiation that enters the more opaque regions and the remaining neutral regions (0.08\% of the volume is neutral in Rays, against 0.003--0.004\% in M1, OTVET and Screen and 0.03\% in Cone).\footnote{The mean free path is set by optically thin regions and so, despite this, the mean free path is similar between the runs.}  Note that the $y$-axis is logarithmic, so this tail occupies a small fraction of the volume (0.2\% of the volume in Rays lies more than 0.5\,dex below the mean). OTVET overpredicts the high tail because, once the mean free path becomes larger than the box, it weights local contributions to the flux too heavily.  In M1, a point source's light perturbing a nearly isotropic background spreads isotropically instead of streaming outward, so the excess around a source falls off as $r^{-1}$ rather than $r^{-2}$, which results in fewer high-$\Gamma_{\rm HI}$ cells.
+
+
+
+%======================================================================
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_pdf_width.pdf}
+\caption{Left: the volume-weighted PDF of $\log_{10}(\Gamma_{\rm HI}/\langle\Gamma_{\rm HI}\rangle_V)$ after overlap ($z=4.99$), with $\langle\Gamma_{\rm HI}\rangle_V$ the volume mean.
+Right: the 84--16\% width of $\tau_{\rm eff}$ over $50\mpch$
+segments, with $\tau$ rescaled so that the mean flux
+equals \citet{bosman22}'s. Brown, open symbols: the rays' simulation with fluctuations removed, $\tau$ rescaled to the same mean flux each time. Dashed, circles: a uniform $\Gamma_{\rm HI}$ (the neutral fraction of the cells with $x_{\rm HI}<10^{-2}$ scaled to their median $\Gamma_{\rm HI}$). Dash-dotted, triangles: also a uniform temperature in those cells (their neutral fraction scaled by $(T/T_{\rm ref})^{0.7}$ and their thermal width evaluated at $T_{\rm ref}$, the median temperature). Dotted, diamonds: also no neutral gas (the remaining cells at $T_{\rm ref}$ and in photoionization equilibrium with the same $\Gamma_{\rm HI}$), which leaves the density and velocity fields only. Squares: the width of \citet{bosman22}'s
+$\tau_{\rm eff}$ in fixed $50\mpch$ bins (their Fig.~A1), with non-detections at the detection limit; error bars, the
+16--84\% range of a bootstrap over sightlines; dotted, the width with the
+non-detections at $\tau_{\rm eff}=\infty$ (arrow: unbounded).}
+\label{fig:taueff}
+\end{figure}
+
+
+
+These differences in $\Gamma_{\rm HI}$ could affect the observables: the mean free path and the Ly$\alpha$ forest transmission. For the latter we use the scatter of $\tau_{\rm eff}$ over $50\mpch$ segments, whose large fluctuations cannot be explained by the IGM density alone \citep{becker15,bosman18,eilers18,bosman22}.  This summary statistic has been one of the primary ones used to argue that reionization ends below $z\approx5.5$ \citep{kulkarni19,keating20,nasir20,bosman22}. It depends in part on the mean free path, which is similar in every run but not exactly the same (right panel of Fig.~\ref{fig:hist}); we attempt to account for this difference in the comparison below. % at $z\le5.5$ that of the moment methods is 4--30\% longer than that of Rays (M1 4--10\%, OTVET 6--20\%, Cone 10--20\%, Screen 10--30\%).
+
+The right panel of Fig.~\ref{fig:taueff} shows the 84--16\% width of the effective optical depth distribution in $50\mpch$ skewers through the Ly$\alpha$ forest, with the amplitude of the ionizing background in every run rescaled so that the mean flux matches the observed one.   This is computed from $3\times8192$ redshift-space skewers, a box-length skewer joined
+to $10\mpch$ of another randomly selected.\footnote{We have checked that all the same results hold with $40\mpch$ segments to avoid this random joining.} The width changes between the methods by less than 20\% (from 17\% narrower to 9\% broader than in Rays).  It depends on three sources of fluctuations, which the brown curves isolate for Rays. The first is $\Gamma_{\rm HI}$: the difference between the Rays curve and `Rays, uniform $\Gamma_{\rm HI}$', which sets the photoionization rate in every ionized cell to be uniform in post-processing, shows its effect.  The closures built on the thin tensor capture too little of it: at $z\approx5.7$--6, OTVET, Screen and Cone give 30--80\% of the broadening in Rays, whereas M1 gives all of it. Part of this deficit may follow from the slightly longer mean free paths of these runs rather than from the angular structure of their radiation, and so reflect how each method treats dense gas that none of them resolves on this grid. We estimate this part from the ray tracing itself. The width with a uniform $\Gamma_{\rm HI}$ cannot depend on the mean free path, so only the broadening can; between $z=6.0$ and 5.5 in Rays it falls approximately as $\lambda_{\rm mfp}^{-1.5}$ while the mean free path grows from 0.8 to 2.6\,pMpc. This is a scaling with time, in which other properties of the gas change too, but it also describes the case A + RR Rays run: its mean free path is 5\% longer at $z\approx5.7$--6 and its broadening 4--8\% smaller, where the scaling gives 7\%. With this scaling, Cone's 9\% longer mean free path accounts for a quarter to a half of its deficit (12\% of the 25--43\%), and the longer mean free paths of Screen (5--6\%) and OTVET (1--2\%) for less than a sixth of theirs. Surprisingly, M1 is rather similar to Rays despite having the most discrepant $\Gamma_{\rm HI}$ field; this is likely because its $\Gamma_{\rm HI}$ is less correlated with density than the true radiation field.  Interestingly, at $z\lesssim 5.3$ in these simulations, the $\Gamma_{\rm HI}$ fluctuations counteract the density fluctuations and lead to a narrower $\tau_{\rm eff}$ distribution in most of the models.
+
+The other two drivers of the width of the $\tau_{\rm eff}$ distribution are the temperature and, if reionization has not completed, the patches of neutral gas. `Rays, uniform $\Gamma_{\rm HI}$ and $T$' also sets every ionized cell to the median temperature of the ionized gas (the median at each redshift, which falls from $1.26\times10^4$\,K at $z=6.0$ to $1.14\times10^4$\,K at $z=5.0$; the uniform $\Gamma_{\rm HI}$ is likewise the median of the ionized cells at each redshift), and `uniform $\Gamma_{\rm HI}$, $T$, no neutral gas' then sets all gas to be photoionized.  At $z\gtrsim5.5$ each effect changes the width of the $\tau_{\rm eff}$ distribution by a similar amount, with the largest being the $\Gamma_{\rm HI}$ fluctuations; at $z\lesssim5.3$ the temperature fluctuations matter most.  Each of these effects has at some point been proposed as the driver of the observed distribution of $\tau_{\rm eff}$ \citep{daloisio15,davies16,davies17,kulkarni19,keating20,nasir20}; our simulations suggest that they work in tandem. However, the difference between having no fluctuations in $\Gamma_{\rm HI}$ and the full field is comparable to the differences between some of the moment methods.  Thus, any study of $\tau_{\rm eff}$ that uses a moment method will likely have a significant modeling error in the contribution of $\Gamma_{\rm HI}$ to the $\tau_{\rm eff}$ distribution. Our simulation box, smaller than the segments themselves, lacks the larger-scale $\Gamma_{\rm HI}$ fluctuations expected when the mean free path is long \citep{davies16,davies17}, so it likely underestimates both this contribution and, thus, these differences between the methods.
+
+%Despite having smaller $\Gamma_{\rm HI}$ fluctuations, M1's is the broadest (2--7\% above the rays'), OTVET's and the screen's the narrowest (up to 14 and 18\% below), and the cone's is within 12\%. This ordering is the reverse of that of the $\Gamma_{\rm HI}$ power. After overlap $\Gamma_{\rm HI}$ and the density of a segment are correlated ($\tau\propto\rho^2/\Gamma_{\rm HI}$), so a method with too much $\Gamma_{\rm HI}$ power near the sources narrows the distribution, and one with too little broadens it. The $\tau_{\rm eff}$ scatter therefore appears insensitive to the closure: even M1 reproduces the rays' width to better than 10\%. These results even hold if we don't rescale the flux to that observed.
+
+% {\bf [do we think this is converged or we need a larger box]}
+%   \begin{itemize}
+%   \item $\lambda_{\rm mfp}$: every method 0.7--1.6$\times$ the data at
+%     $z=5.1$--5.9 (the rays 0.7--1.4$\times$); at $z\le5.5$ OTVET 11--25\%
+%     longer than the rays, the screen 15--35\%, the cone 14--21\%, M1
+%     9--20\%, case A + RR 3--6\%.
+%   \item The 84--16\% width of $\tau_{\rm eff}$ at the observed $\langle
+%     F\rangle$ (snapshots at the rays' $z$, $z=4.99$--5.97): M1 broadest (+2--7\%), OTVET
+%     ($-7$ to $-14\%$) and the screen ($-2$ to $-18\%$) narrowest, the cone
+%     within 12\% of the rays, case A + RR within 2\%.
+%   \item The reverse of the $P_\Gamma$ ordering: with a uniform $\Gamma$
+%     every method gives the same width, and after overlap $\langle\Gamma
+%     \rangle$ and $\langle\rho\rangle$ of a segment are correlated
+%     ($\tau\propto\rho^2/\Gamma$), so a method with too much $\Gamma$ power
+%     near the sources (OTVET) narrows the distribution and one with
+%     too little (M1) broadens it. The 40\,Mpc/$h$ box makes the scatter a
+%     lower bound (NewRadHydroCode \texttt{docs/taueff\_21cmfast.md} A.3, A.6).
+% \item IGM statistics: nearly the same for every method against the data
+%   \citep{gaikwad23,becker21,zhu23,bosman22}; at $z=5.1$--5.9,
+%   $\Gamma_{\rm HI}$ is 0.3--0.6$\times$ and $\lambda_{\rm mfp}$
+%   0.7--1.6$\times$ the data in every run.
+% \end{itemize}
+
+%======================================================================
+
+\subsection{Resolving the dense gas}\label{sec:amr}
+
+
+\citet{wu21} argued that moment methods should differ most from ray tracing after overlap: being more diffusive, they should make self-shielding set in less abruptly, giving a higher recombination rate at a fixed background $\Gamma_{\rm HI}$ and changing the relation between the emissivity and both $\Gamma_{\rm HI}$ and the mean free path. However, in our uniform-grid runs essentially none of the absorption that sets the mean free path occurs in self-shielded regions, so they cannot capture this hypothesized effect. Therefore, we reran Rays and M1 with two levels of adaptive refinement on the same $512^3$ base grid, with the same initial conditions and sources; the two refined runs differ only in the transfer. They differ from the suite above in that gas denser than $3000\bar\rho$ is converted into star particles and its cooling is not suppressed, in that M1 injects the sources' photons into their own cells after the transport rather than over their first cell of travel (Appendix~\ref{app:convergence}), and in their $f_{\rm esc}$, which is 0.13 instead of 0.10 so that both finish overlap at around the same time as our uniform-grid runs (as there are more recombinations in the refined runs).
+
+
+Even though the emissivity is higher in the adaptive runs, refinement lowers the mean free path of Rays after overlap ($z=5.0$--5.3) by 30--40\% ($\approx10$ versus 17\,pMpc at $z=5$) and consequently its $\Gamma_{\rm HI}$ by $\approx 20\%$. However, the dependence on the method has the opposite sign to the one \citet{wu21} predict. At $z=5$ the refined M1 has 1.5 times the median $\Gamma_{\rm HI}$ of the refined Rays in ionized gas and 1.5 times its mean free path (14.9 versus 10.3\,pMpc), against 1.08 and 1.09 without refinement for the same source injection (1.02 and 1.04 in the suite of Section~\ref{sec:methods}, with the first-cell injection). Photon budgets computed from $128^3$ test runs with the same refinement scheme suggest where the difference arises. The two methods photoionize the same amount of hydrogen to within 1\%, but M1 recombines less: by 17\% in the cells that host sources (0.19 versus 0.23 recombinations per H atom by $z=6$) and by a third in gas with $\Delta>10^3$ (0.061 versus 0.092), into which Rays delivers twice as many photoionizations as M1. Injecting M1's photons before rather than after the transport lowers the recombinations in the source cells threefold. Thus the differences seem to be set largely by how long the moment methods hold photons in the emitting cell, a property of their numerics rather than of the closure.
+
+The dense gas that refinement resolves in these runs is mostly gas around the sources, lit at close range, not the self-shielded systems lit by a nearly isotropic background that \citet{wu21} consider.  A test with a single self-shielding absorber does show their sign in our code: for an $r^{-2}$ absorber resolved by a few cells and lit by a nearly uniform background from surrounding sources, the rays leave its core neutral and dark, whereas M1's radiation leaks into it, so M1 recombines about twice as much as Rays inside the absorber. %Once M1 is ahead, its higher $\Gamma_{\rm HI}$ ionizes the absorbers further: the neutral fraction of base cells with $\Delta=30$--100 at $z=4.99$ is 1.5--4.9\% in the refined M1, 2.6--7.0\% in the refined Rays and 0.05--0.34\% without refinement, so M1's longer mean free path widens the gap.
+
+%The fluctuations of $\Gamma_{\rm HI}$ in the refined pair follow the pattern of Fig.~\ref{fig:pkg}. Before overlap, refinement does not change the power of M1 relative to Rays when the pairs are compared at the same ionized fraction (0.6--0.9 times at $k=0.5$--$2\hmpc$ and $\xv\approx0.83$, with or without refinement). After overlap ($z=4.99$) the refined M1 has 12--25 times too little power, against 3--10 times without refinement for the same source injection. Part of this additional factor of 2.5--4 comes from the mean free path, which is 1.3 times longer relative to Rays in the refined pair than in the unrefined one. Over most of these wavenumbers M1's transfer function is set by its numerical diffusion and source injection, both $\propto\Delta x/\lambda$ (Appendix~\ref{app:convergence}), so its power scales as $\lambda^{-2}$, as in the exact solution, and the longer mean free path accounts for a factor of $1.3^2\approx1.8$.
+
+\section{Discussion and conclusions}\label{sec:conclusions}
+We have compared four two-moment closure methods with ray tracing in one code, with all other physics shared, in a $40\mpch$, $512^3$ reionization simulation whose sources are tuned to match the observed mean free path. Our main conclusions are as follows.
+\begin{itemize}
+\item \textbf{The closure is a minor uncertainty for simulating the morphology of reionization.} Every closure reproduces the rays' $x_{\rm HII}$ power to within 20\% at $k\lesssim5\hmpc$ when $\xv\approx0.8$, the scales potentially probed by 21\,cm experiments \citep{Furlanetto2006,deboer17}, although M1 places the fronts less accurately on small scales. Early on ($\xv\approx0.2$) they match it to within 3\% at $k\le2\hmpc$. The closures tend to smooth out the ionization fronts, which removes $\approx15$\% of the power at $k\approx8\hmpc$ at $\xv\approx0.2$ and 20--30\% at $\xv\approx0.8$.
+\item \textbf{Excursion set methods such as 21cmFAST are somewhat less accurate than any closure} when we use the same source model. 21cmFAST's large-scale power is up to 60\% high in some modes at $\xv=0.54$ and $\xv=0.8$. As our radiative transfer simulations are tuned to match mean free path observations, this is likely a more realistic estimate for the error 21cmFAST would have on future 21cm observations than in past comparisons.
+\item \textbf{The standard closures are the least accurate at predicting the ionizing background after reionization.} During reionization their errors are modest: OTVET's $\Gamma_{\rm HI}$ power is within 25\% of the rays' at $k\le2\hmpc$, and M1's is 10--40\% low. After overlap, OTVET has $\approx4\times$ the rays' power in our simulations, because its tensor counts only the sources within half a box once the mean free path exceeds it \citep{wu21}.  OTVET will overpredict or underpredict depending on whether the box size is respectively smaller or larger than about twice the mean free path.  The radiation field in M1 has a very discrepant morphology after overlap, with 4--9 times too little power at $k=0.5$--$2\hmpc$, because one flux direction per cell cannot carry a source's light across a largely isotropic background.
+\item \textbf{Numerical diffusion and photon injection likely shape the reionization solutions in all numerical implementations of these closure schemes.}  In a uniform-opacity test (Appendix~\ref{app:convergence}), numerical diffusion has a dramatic effect on the numerical solutions for the M1 closure and is also important for OTVET.  We showed that in that test a second-order transport scheme reduces this numerical artifact but does not eliminate it, and that our ray tracing is far less diffusive.  We also found that how the sources' photons are injected onto the grid can be important for the $\Gamma_{\rm HI}$ field.  %our comparison spreads each source's photons over their first cell of travel, as a ray would deposit them, for every closure.
+
+\item \textbf{Ly$\alpha$ opacity fluctions} %Without refinement, the closures give the Rays' median $\Gamma_{\rm HI}$ to within $\approx10$\% (M1 and Cone) or 15--30\% low (OTVET and Screen, at $z=5.2$--6.2), and a mean free path 4--30\% longer at $z\le5.5$. 
+The 84--16\% width of the $\tau_{\rm eff}$ distribution over $50\mpch$ changes by less than 20\% among the different schemes. However, our OTVET simulation captures only about half of the broadening that the $\Gamma_{\rm HI}$ fluctuations produce at $z\approx5.5$--6. A study of $\tau_{\rm eff}$ with a moment method may carry a significant modeling error in this contribution. %Up to half of that deficit for the cone, and little of it for Screen and OTVET, may follow from their slightly longer mean free paths.
+\item \textbf{Resolving the dense gas can enhance the discrepancies between the methods,} as the more diffusive moment methods self shield differently.  There is a negligible amount of self-shielding gas in our fiducial uniform-grid runs.  With two levels of mesh refinement, there is substantially more self shielding gas, especially in Rays (and mainly around sources). As a result, M1 has 1.5 times both the Rays' median $\Gamma_{\rm HI}$ and mean free path at $z=5$, compared to 1.1 times without refinement and the same source injection, and the ionization histories also become more discrepant.  %, through how long the moment methods hold photons in the emitting cells. % rather than through the self-shielding of absorbers lit by the background (which in an isolated absorber makes M1 recombine twice as much as Rays). Our uniform-grid runs capture neither effect, as their mean free path is set by gas that does not self-shield.
+
+\item \textbf{Two new closures.} The Screen closure, which attenuates the flux from all sources with a single estimate for the mean free path, removes most of OTVET's box-size dependence for the fluctuation amplitude but mottles the $\Gamma_{\rm HI}$ field during reionization. The Cone closure, which attenuates the sources' light by the HI along each outward cone, follows the Rays most closely at every stage.  Either new method adds little to the total computational cost of our runs, and the moment runs take a little over half the wall time of the Rays (12--13 versus 21--22 hours). 
+\end{itemize}
+By and large, we find that most conclusions from reionization simulations likely do not hinge on the relatively crude closure approximations that are commonly used.  
+
+\section*{Acknowledgments}
+We acknowledge NASA grant 80NSSC24K1220 and the Pacific Postdoctoral Program at the Dark Universe Science Center, University of Washington, during which part of this work
+was carried out. The Pacific Postdoctoral Program
+is supported by the Simons Foundation (SFI-MPS-T-Institutes-00012000). The updates to the RadHydro code, including the additions of different closure approximations and adaptive mesh refinement, were implemented by Claude, with MM checking them by requesting and analyzing various tests and by reviewing relevant parts of the code base.  This updated code is publicly available.\footnote{\url{https://github.com/astromcquinn/NewRadHydroCode}}  The figures were created by Claude with MM suggesting changes and additions in a supervisory manner \todo{[and checking the scripts?]}.  Writing was aided by Claude in collaboration with MM, with the drafts and rewrites occurring at the paragraph level and then assembled into a full document with all authors then taking it through the final rounds of revision.
+
+
+
+
+\appendix
+\input{appendix_convergence}
+
+
+% \section{The earlier suite}
+% \label{app:oldsuite}
+% For comparison, Figs.~\ref{fig:pkx_old} and \ref{fig:pkg_old} repeat
+% Figs.~\ref{fig:pkx} and \ref{fig:pkg} for the earlier suite of seven runs
+% (the six here and the split; the same box and sources with $f_6=0.11$,
+% reionization ending at $z_{99}=5.58$, OTVET without the isotropic
+% background, and supernova heating on). \draft{For the comparison of trends
+% with an earlier end; drop or shorten.}
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=\linewidth]{figures/fig2_pk_xHII_oldsuite.pdf}
+% \caption{As Fig.~\ref{fig:pkx}, for the earlier suite at $z=6.97$, 6.20
+% and 5.70: every run, the split and 21cmFAST
+% (\texttt{data/pk\_xHII\_21cmfast\_oldsuite.txt}).}
+% \label{fig:pkx_old}
+% \end{figure}
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=\linewidth]{figures/fig4_pk_gamma_oldsuite.pdf}
+% \caption{As Fig.~\ref{fig:pkg} (without the PDFs), for the earlier suite
+% at $\xv=0.49$, 0.79, 0.97 and after overlap
+% (\texttt{data/pk\_suite\_oldsuite.txt}).}
+% \label{fig:pkg_old}
+% \end{figure}
+
+
+
+
+
+
+
+
+
+%\begin{figure}[h]
+%\centering
+%\includegraphics[width=\linewidth]{figures/fig8_21cmfast_pk_draft.png}
+%\caption{21cmFAST (mass-dependent sources matched to the suite's,
+%$R_{\rm max}=15$\,Mpc, on the suite's density; violet) against every RT
+%method at the five snapshots during reionization: $\Delta^2$ of
+%$x_{\rm HII}$, the ratio to the rays and $r(k)$ with them; top right, the
+%fraction of cells whose $x_{\rm HII}$ differs from the rays' by more than
+%0.5. \draft{NewRadHydroCode \texttt{taueff\_21cmfast\_fig8\_pk.png}
+%(branch \texttt{21cmfast-mass-sources}, 61b8312); its colours differ from
+%Figs.~\ref{fig:pkx}--\ref{fig:pkg} and are to be unified.}}
+%\label{fig:21cmfast}
+%\end{figure}
+
+%======================================================================
+
+% \section{Cone parameters}
+% \begin{itemize}
+% \item nside 2$\to$4, receiver spacing 2$\to$4, $r_c$ 4$\to$8, the cutoff
+%   variants ($\lambda_x\in\{\infty,\lambda_{\rm eff},2\lambda_{\rm eff},$
+%   budget$\}$), blend $\sigma$: the \texttt{cmp\_*} tables of
+%   \texttt{docs/otvet\_closure.md} \S3.
+% \end{itemize}
+
+% \section{The minimum-image normalisation}\label{app:norm}
+% \begin{itemize}
+% \item $\int_{\rm cube}d^3r/(4\pi r^2)=0.610\,L$, so $L_O=4\pi\times0.610\,L=7.66\,L$
+%   in the notation of \citet{wu21}.
+% \item Box budget: $\sum N=q\sum L\,\lambda_{\rm eff}$,
+%   $\sum\Ndir=q\sum L\times0.61L$, so $\sum N/\sum\Ndir\approx\lambda_{\rm eff}/0.61L$.
+% \item Link to the $k$-independent amplitude ratio $4\pi\lambda/L_O$ of
+%   \citet{wu21}.
+% \end{itemize}
+
+
+
+
+
+
+\bibliographystyle{aasjournal}
+\bibliography{refs}
+\end{document}
